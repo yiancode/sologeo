@@ -86,6 +86,24 @@
     "perYear": "/year",
     "creditsPerMonth": "{count} credits/month"
   },
+  "blog": {
+    "title": "Blog",
+    "description": "Insights, tutorials, and updates.",
+    "noPosts": "No posts yet.",
+    "tags": "Tags",
+    "allTags": "All Tags",
+    "categories": "Categories",
+    "relatedPosts": "Related Posts",
+    "backToBlog": "Back to Blog",
+    "postsTaggedWith": "Posts tagged with \"{tag}\"",
+    "postsInCategory": "Posts in \"{category}\""
+  },
+  "docs": {
+    "title": "Documentation",
+    "onThisPage": "On this page",
+    "prev": "Previous",
+    "next": "Next"
+  },
   "footer": {
     "product": "Product",
     "company": "Company",

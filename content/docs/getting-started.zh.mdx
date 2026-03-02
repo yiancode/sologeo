@@ -1,0 +1,66 @@
+---
+title: "快速开始"
+description: "几分钟内完成 SoloSaaS 项目的搭建与运行。"
+published: true
+section: "快速开始"
+order: 1
+---
+
+## 前置条件
+
+开始之前，请确保已安装以下工具：
+
+- **Node.js** 18.17 或更高版本
+- **pnpm** 8 或更高版本
+- **PostgreSQL** 数据库（本地或托管均可）
+
+## 安装
+
+克隆仓库并安装依赖：
+
+```bash
+git clone https://github.com/solosass/template.git my-saas
+cd my-saas
+pnpm install
+```
+
+## 环境配置
+
+复制示例环境变量文件：
+
+```bash
+cp .env.example .env.local
+```
+
+填入必要的配置值：
+
+```env
+DATABASE_URL="postgresql://user:pass@localhost:5432/mydb"
+BETTER_AUTH_SECRET="your-secret-key"
+```
+
+## 启动开发
+
+运行开发服务器：
+
+```bash
+pnpm dev
+```
+
+在浏览器中打开 [http://localhost:3000](http://localhost:3000)，你应该能看到落地页。
+
+## 项目结构
+
+```
+src/
+├── app/            # Next.js App Router 页面
+├── components/     # React 组件
+├── config/         # 站点配置
+├── i18n/           # 国际化
+├── lib/            # 工具函数和共享逻辑
+└── styles/         # 全局样式
+```
+
+## 下一步
+
+开发服务器运行起来之后，前往[配置说明](/zh/docs/configuration)自定义你的项目设置。

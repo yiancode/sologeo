@@ -1,0 +1,73 @@
+---
+title: "配置说明"
+description: "自定义 SoloSaaS 项目的站点设置、品牌信息和第三方集成。"
+published: true
+section: "快速开始"
+order: 2
+---
+
+## 站点配置
+
+主配置文件位于 `src/config/site.config.ts`，用于控制站点名称、描述、URL 和功能开关。
+
+```typescript title="src/config/site.config.ts"
+export const siteConfig = {
+  name: "My SaaS",
+  description: "你的产品描述",
+  url: "https://yourdomain.com",
+};
+```
+
+## 认证
+
+SoloSaaS 使用 [Better Auth](https://better-auth.com) 处理用户认证。在环境变量中配置 OAuth 提供商：
+
+```env
+# GitHub OAuth
+GITHUB_CLIENT_ID="..."
+GITHUB_CLIENT_SECRET="..."
+
+# Google OAuth
+GOOGLE_CLIENT_ID="..."
+GOOGLE_CLIENT_SECRET="..."
+```
+
+## 数据库
+
+在 `.env.local` 中设置 PostgreSQL 连接字符串：
+
+```env
+DATABASE_URL="postgresql://user:pass@host:5432/dbname"
+```
+
+运行数据库迁移：
+
+```bash
+pnpm db:migrate
+```
+
+## 支付
+
+SoloSaaS 支持 Stripe 支付。添加你的 Stripe 密钥：
+
+```env
+STRIPE_SECRET_KEY="sk_..."
+STRIPE_WEBHOOK_SECRET="whsec_..."
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY="pk_..."
+```
+
+## AI 模型
+
+通过环境变量配置 AI 模型提供商：
+
+```env
+OPENAI_API_KEY="sk-..."
+ANTHROPIC_API_KEY="sk-ant-..."
+GOOGLE_GENERATIVE_AI_API_KEY="..."
+```
+
+AI 系统通过 Vercel AI SDK 支持多个提供商。你可以在站点配置中启用或禁用特定模型。
+
+## 国际化
+
+SoloSaaS 默认支持英文和中文。翻译文件位于 `src/i18n/locales/`，直接编辑 JSON 文件即可添加或修改翻译。
