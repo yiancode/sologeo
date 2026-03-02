@@ -1,0 +1,98 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "retry": "Try again",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "back": "Back",
+    "next": "Next",
+    "submit": "Submit"
+  },
+  "nav": {
+    "features": "Features",
+    "pricing": "Pricing",
+    "blog": "Blog",
+    "docs": "Docs",
+    "signIn": "Sign In",
+    "signUp": "Get Started",
+    "dashboard": "Dashboard",
+    "settings": "Settings",
+    "admin": "Admin"
+  },
+  "auth": {
+    "signIn": "Sign In",
+    "signUp": "Create Account",
+    "signOut": "Sign Out",
+    "email": "Email",
+    "password": "Password",
+    "name": "Full Name",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "orContinueWith": "Or continue with",
+    "continueWithGithub": "Continue with GitHub",
+    "continueWithGoogle": "Continue with Google",
+    "continueWithLinuxDo": "Continue with LinuxDo",
+    "continueWithWechat": "Scan with WeChat",
+    "verifyEmail": "Verify your email",
+    "verifyEmailDesc": "We sent a verification link to your email address.",
+    "resetPassword": "Reset Password",
+    "resetPasswordDesc": "Enter your email to receive a reset link.",
+    "sendResetLink": "Send Reset Link",
+    "checkEmail": "Check your email",
+    "checkEmailDesc": "If an account exists, you'll receive a password reset link."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "credits": "Credits",
+    "creditsRemaining": "{count} credits remaining",
+    "upgrade": "Upgrade to Pro",
+    "recentActivity": "Recent Activity"
+  },
+  "billing": {
+    "title": "Billing",
+    "subscription": "Subscription",
+    "currentPlan": "Current Plan",
+    "creditPacks": "Credit Packs",
+    "purchaseCredits": "Purchase Credits",
+    "manageSubscription": "Manage Subscription",
+    "upgradeNow": "Upgrade Now",
+    "cancelSubscription": "Cancel Subscription",
+    "renewsOn": "Renews on {date}",
+    "creditsExpireOn": "Expires on {date}"
+  },
+  "ai": {
+    "title": "AI Chat",
+    "newChat": "New Chat",
+    "placeholder": "Type a message...",
+    "thinking": "Thinking...",
+    "creditsUsed": "{count} credits used",
+    "insufficientCredits": "Insufficient credits. Please purchase more.",
+    "selectModel": "Select Model",
+    "chatHistory": "Chat History"
+  },
+  "pricing": {
+    "title": "Simple, Transparent Pricing",
+    "subtitle": "Start free, scale when you're ready",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "savePercent": "Save {percent}%",
+    "getStarted": "Get Started",
+    "mostPopular": "Most Popular",
+    "perMonth": "/month",
+    "perYear": "/year",
+    "creditsPerMonth": "{count} credits/month"
+  },
+  "footer": {
+    "product": "Product",
+    "company": "Company",
+    "legal": "Legal",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "contact": "Contact",
+    "allRightsReserved": "All rights reserved."
+  }
+}

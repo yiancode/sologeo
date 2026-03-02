@@ -1,0 +1,160 @@
+import { db } from "@/db";
+import { user } from "@/db/schema/auth";
+import { subscription } from "@/db/schema/subscriptions";
+import { addCredits } from "@/lib/ai/credits";
+import { siteConfig } from "@/config/site.config";
+import { StripeProvider } from "@/lib/payment/stripe";
+import { eq } from "drizzle-orm";
+import { nanoid } from "nanoid";
+import { type NextRequest, NextResponse } from "next/server";
+import Stripe from "stripe";
+
+// Disable body parsing to get raw body for signature verification
+export const config = { api: { bodyParser: false } };
+
+export async function POST(request: NextRequest) {
+  const body = await request.text();
+  const signature = request.headers.get("stripe-signature");
+
+  if (!signature) {
+    return NextResponse.json({ error: "Missing signature" }, { status: 400 });
+  }
+
+  let event: Stripe.Event;
+  try {
+    const provider = new StripeProvider();
+    event = provider.constructWebhookEvent(body, signature) as Stripe.Event;
+  } catch (err) {
+    console.error("[Stripe Webhook] Signature verification failed:", err);
+    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+  }
+
+  try {
+    switch (event.type) {
+      case "checkout.session.completed":
+        await handleCheckoutComplete(event.data.object as Stripe.Checkout.Session);
+        break;
+
+      case "customer.subscription.created":
+      case "customer.subscription.updated":
+        await handleSubscriptionUpdate(event.data.object as Stripe.Subscription);
+        break;
+
+      case "customer.subscription.deleted":
+        await handleSubscriptionDeleted(event.data.object as Stripe.Subscription);
+        break;
+
+      case "invoice.payment_succeeded":
+        await handleInvoicePaid(event.data.object as Stripe.Invoice);
+        break;
+
+      default:
+        // Ignore unhandled events
+        break;
+    }
+
+    return NextResponse.json({ received: true });
+  } catch (error) {
+    console.error(`[Stripe Webhook] Error handling ${event.type}:`, error);
+    return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 });
+  }
+}
+
+async function handleCheckoutComplete(session: Stripe.Checkout.Session) {
+  const { userId, planKey, description } = session.metadata || {};
+  if (!userId) return;
+
+  // Store stripe customer ID
+  if (session.customer) {
+    await db
+      .update(user)
+      .set({ stripeCustomerId: session.customer as string })
+      .where(eq(user.id, userId));
+  }
+
+  // One-time credit purchase
+  if (session.mode === "payment" && description) {
+    const pack = siteConfig.creditPacks.find((p) => p.key === session.metadata?.planKey);
+    if (pack) {
+      await addCredits(
+        userId,
+        pack.credits,
+        "purchase",
+        `Purchased ${pack.credits} credits`,
+        pack.expiryDays
+      );
+    }
+  }
+}
+
+async function handleSubscriptionUpdate(stripeSubscription: Stripe.Subscription) {
+  const userId = stripeSubscription.metadata?.userId;
+  if (!userId) return;
+
+  const planId = stripeSubscription.metadata?.planKey || "pro";
+  const priceId = stripeSubscription.items.data[0]?.price?.id;
+
+  // Determine interval from price
+  const interval =
+    stripeSubscription.items.data[0]?.price?.recurring?.interval === "year" ? "yearly" : "monthly";
+
+  // Upsert subscription
+  await db
+    .insert(subscription)
+    .values({
+      id: nanoid(),
+      userId,
+      provider: "stripe",
+      providerId: stripeSubscription.id,
+      planId,
+      status: stripeSubscription.status as "active" | "canceled" | "past_due" | "trialing" | "incomplete",
+      interval,
+      currentPeriodStart: new Date(stripeSubscription.current_period_start * 1000),
+      currentPeriodEnd: new Date(stripeSubscription.current_period_end * 1000),
+      cancelAtPeriodEnd: stripeSubscription.cancel_at_period_end,
+    })
+    .onConflictDoUpdate({
+      target: subscription.providerId,
+      set: {
+        status: stripeSubscription.status as "active" | "canceled" | "past_due" | "trialing" | "incomplete",
+        currentPeriodStart: new Date(stripeSubscription.current_period_start * 1000),
+        currentPeriodEnd: new Date(stripeSubscription.current_period_end * 1000),
+        cancelAtPeriodEnd: stripeSubscription.cancel_at_period_end,
+        updatedAt: new Date(),
+      },
+    });
+}
+
+async function handleSubscriptionDeleted(stripeSubscription: Stripe.Subscription) {
+  await db
+    .update(subscription)
+    .set({
+      status: "canceled",
+      canceledAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .where(eq(subscription.providerId, stripeSubscription.id));
+}
+
+async function handleInvoicePaid(invoice: Stripe.Invoice) {
+  // Grant monthly subscription credits
+  const subscriptionId = invoice.subscription as string;
+  if (!subscriptionId) return;
+
+  const [sub] = await db
+    .select()
+    .from(subscription)
+    .where(eq(subscription.providerId, subscriptionId));
+
+  if (!sub || sub.status !== "active") return;
+
+  const plan = siteConfig.plans.find((p) => p.key === sub.planId);
+  if (!plan || !plan.credits) return;
+
+  await addCredits(
+    sub.userId,
+    plan.credits,
+    "subscription_grant",
+    `Monthly credits: ${plan.name} plan`
+  );
+}

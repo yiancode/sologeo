@@ -1,0 +1,98 @@
+{
+  "common": {
+    "loading": "加载中...",
+    "error": "出错了",
+    "retry": "重试",
+    "save": "保存",
+    "cancel": "取消",
+    "delete": "删除",
+    "confirm": "确认",
+    "back": "返回",
+    "next": "下一步",
+    "submit": "提交"
+  },
+  "nav": {
+    "features": "功能",
+    "pricing": "价格",
+    "blog": "博客",
+    "docs": "文档",
+    "signIn": "登录",
+    "signUp": "免费开始",
+    "dashboard": "控制台",
+    "settings": "设置",
+    "admin": "管理后台"
+  },
+  "auth": {
+    "signIn": "登录",
+    "signUp": "创建账号",
+    "signOut": "退出登录",
+    "email": "邮箱",
+    "password": "密码",
+    "name": "姓名",
+    "forgotPassword": "忘记密码？",
+    "noAccount": "还没有账号？",
+    "hasAccount": "已有账号？",
+    "orContinueWith": "或通过以下方式继续",
+    "continueWithGithub": "GitHub 登录",
+    "continueWithGoogle": "Google 登录",
+    "continueWithLinuxDo": "LinuxDo 登录",
+    "continueWithWechat": "微信扫码登录",
+    "verifyEmail": "验证邮箱",
+    "verifyEmailDesc": "我们已向您的邮箱发送了验证链接。",
+    "resetPassword": "重置密码",
+    "resetPasswordDesc": "输入邮箱以接收重置链接。",
+    "sendResetLink": "发送重置链接",
+    "checkEmail": "请查看邮箱",
+    "checkEmailDesc": "如果账号存在，您将收到密码重置链接。"
+  },
+  "dashboard": {
+    "title": "控制台",
+    "credits": "积分",
+    "creditsRemaining": "剩余 {count} 积分",
+    "upgrade": "升级到 Pro",
+    "recentActivity": "最近活动"
+  },
+  "billing": {
+    "title": "账单",
+    "subscription": "订阅",
+    "currentPlan": "当前套餐",
+    "creditPacks": "积分包",
+    "purchaseCredits": "购买积分",
+    "manageSubscription": "管理订阅",
+    "upgradeNow": "立即升级",
+    "cancelSubscription": "取消订阅",
+    "renewsOn": "续费日期：{date}",
+    "creditsExpireOn": "到期日：{date}"
+  },
+  "ai": {
+    "title": "AI 对话",
+    "newChat": "新建对话",
+    "placeholder": "输入消息...",
+    "thinking": "思考中...",
+    "creditsUsed": "消耗 {count} 积分",
+    "insufficientCredits": "积分不足，请购买更多积分。",
+    "selectModel": "选择模型",
+    "chatHistory": "对话历史"
+  },
+  "pricing": {
+    "title": "简单透明的定价",
+    "subtitle": "免费起步，按需扩展",
+    "monthly": "月付",
+    "yearly": "年付",
+    "savePercent": "节省 {percent}%",
+    "getStarted": "立即开始",
+    "mostPopular": "最受欢迎",
+    "perMonth": "/月",
+    "perYear": "/年",
+    "creditsPerMonth": "{count} 积分/月"
+  },
+  "footer": {
+    "product": "产品",
+    "company": "公司",
+    "legal": "法律",
+    "privacy": "隐私政策",
+    "terms": "服务条款",
+    "contact": "联系我们",
+    "allRightsReserved": "保留所有权利。"
+  }
+}
