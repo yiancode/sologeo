@@ -1,0 +1,80 @@
+/* rehype-pretty-code dual theme support */
+[data-rehype-pretty-code-figure] pre {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--shiki-light-bg, var(--muted)) !important;
+  padding: 1rem;
+}
+
+.dark [data-rehype-pretty-code-figure] pre {
+  background-color: var(--shiki-dark-bg, var(--muted)) !important;
+}
+
+[data-rehype-pretty-code-figure] code {
+  display: grid;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  counter-reset: line;
+}
+
+/* Theme switching */
+[data-rehype-pretty-code-figure] code span[data-line] {
+  padding: 0 1rem;
+}
+
+[data-rehype-pretty-code-figure] code [style*="--shiki-light"] {
+  color: var(--shiki-light);
+}
+
+.dark [data-rehype-pretty-code-figure] code [style*="--shiki-dark"] {
+  color: var(--shiki-dark);
+}
+
+/* Line numbers */
+[data-rehype-pretty-code-figure] code[data-line-numbers] > [data-line]::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 1.5rem;
+  margin-right: 1rem;
+  text-align: right;
+  color: var(--muted-foreground);
+  opacity: 0.5;
+}
+
+/* Highlighted lines */
+[data-rehype-pretty-code-figure] code [data-highlighted-line] {
+  background-color: var(--accent);
+  border-left: 2px solid var(--primary);
+  padding-left: calc(1rem - 2px);
+}
+
+/* Code title bar */
+[data-rehype-pretty-code-title] {
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background-color: var(--muted);
+  padding: 0.5rem 1rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+[data-rehype-pretty-code-title] + pre {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* Inline code highlighting */
+[data-rehype-pretty-code-figure] code[data-line-numbers-max-digits="1"] > [data-line]::before {
+  width: 0.5rem;
+}
+
+/* Highlighted words */
+[data-highlighted-chars] {
+  background-color: var(--accent);
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.25rem;
+}

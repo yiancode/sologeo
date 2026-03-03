@@ -1,0 +1,82 @@
+---
+title: "用 SoloSaaS 构建你的第一个 AI SaaS"
+description: "从零开始，用 SoloSaaS 模板快速搭建一个 AI 驱动的 SaaS 产品。"
+date: 2024-12-01
+published: true
+category: "教程"
+tags: ["getting-started", "ai", "saas"]
+author: "SoloSaaS"
+---
+
+搭一个 SaaS 产品，光是认证、支付、基础设施这些就得折腾好几周，还没碰到核心业务逻辑。SoloSaaS 把这个过程压缩到一个下午。
+
+## 开箱即用的能力
+
+模板自带了生产级 AI SaaS 所需的全部功能：
+
+- **认证** — GitHub、Google、微信扫码登录，以及邮箱密码注册，基于 Better Auth
+- **支付** — Stripe 和 Creem 集成，支持订阅和积分包
+- **AI 模型** — 通过 Vercel AI SDK 接入多个模型（OpenAI、Anthropic、Google 等）
+- **积分系统** — 基于 FIFO 批次的积分管理，支持有效期控制
+
+## 快速开始
+
+克隆仓库并安装依赖：
+
+```bash
+git clone https://github.com/solosass/template.git my-saas
+cd my-saas
+pnpm install
+```
+
+配置环境变量：
+
+```bash
+cp .env.example .env.local
+```
+
+填入你的 API 密钥和数据库地址，然后启动开发服务器：
+
+```bash
+pnpm dev
+```
+
+## 添加你的第一个 AI 功能
+
+AI 系统已经接好了。自定义聊天接口的方式：
+
+```typescript title="src/app/api/ai/chat/route.ts"
+import { streamText } from "ai";
+import { getProvider } from "@/lib/ai/providers";
+
+export async function POST(req: Request) {
+  const { messages, model } = await req.json();
+
+  const result = streamText({
+    model: getProvider(model),
+    messages,
+    system: "你是我产品的智能助手。",
+  });
+
+  return result.toDataStreamResponse();
+}
+```
+
+积分系统会根据使用的模型自动扣除相应积分。
+
+## 部署上线
+
+最快的方式是一键部署到 Vercel：
+
+1. 代码推送到 GitHub
+2. 在 Vercel 导入仓库
+3. 配置环境变量
+4. 点击部署
+
+你的 SaaS 就上线了。模板自动处理 SSR、静态生成和边缘中间件。
+
+## 接下来做什么
+
+接下来你可以定制落地页、添加新的 AI 功能，或者接入更多支付渠道。代码库的设计原则是可读、可扩展——没有黑魔法，就是标准的 Next.js 模式。
+
+> **提示**：看看 `site.config.ts` 中的 `/pricing` 页面配置，设置你自己的定价方案。
