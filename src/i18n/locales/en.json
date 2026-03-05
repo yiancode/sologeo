@@ -104,6 +104,62 @@
     "prev": "Previous",
     "next": "Next"
   },
+  "settings": {
+    "title": "Settings",
+    "profile": "Profile",
+    "profileDesc": "Update your display name",
+    "displayName": "Display Name",
+    "saveChanges": "Save Changes",
+    "saving": "Saving...",
+    "account": "Account",
+    "accountDesc": "Manage your account session",
+    "signOut": "Sign Out",
+    "nameUpdated": "Name updated successfully",
+    "updateFailed": "Failed to update name"
+  },
+  "image": {
+    "title": "AI Image Generation",
+    "prompt": "Prompt",
+    "promptPlaceholder": "A futuristic city at sunset, cyberpunk style...",
+    "size": "Size",
+    "generate": "Generate",
+    "generating": "Generating...",
+    "emptyState": "Your generated image will appear here",
+    "download": "Download",
+    "credits": "credits"
+  },
+  "admin": {
+    "title": "Admin Console",
+    "overview": "Overview",
+    "users": "Users",
+    "totalUsers": "Total Users",
+    "activeSubscriptions": "Active Subscriptions",
+    "aiRequests": "AI Requests",
+    "newUsers": "New Users",
+    "thisMonth": "this month",
+    "lastDays": "last 30 days",
+    "recentUsage": "Recent AI Usage"
+  },
+  "forgotPassword": {
+    "title": "Reset your password",
+    "subtitle": "Enter your email and we'll send you a reset link.",
+    "sendLink": "Send Reset Link",
+    "sending": "Sending...",
+    "checkEmail": "Check your email",
+    "checkEmailDesc": "If an account exists for {email}, you'll receive a password reset link shortly.",
+    "backToSignIn": "Back to sign in"
+  },
+  "resetPassword": {
+    "title": "Set new password",
+    "subtitle": "Enter your new password below.",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm Password",
+    "reset": "Reset Password",
+    "resetting": "Resetting...",
+    "invalidLink": "Invalid link",
+    "invalidLinkDesc": "This password reset link is invalid or has expired.",
+    "success": "Password reset successfully"
+  },
   "footer": {
     "product": "Product",
     "company": "Company",

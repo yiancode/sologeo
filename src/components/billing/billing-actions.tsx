@@ -1,16 +1,17 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
 interface BillingActionsProps {
   className?: string;
   // For subscription management
   hasSubscription?: boolean;
   hasStripeCustomer?: boolean;
+  hasCreemCustomer?: boolean;
+  subscriptionProvider?: "stripe" | "creem";
   cancelAtPeriodEnd?: boolean | null;
   // For checkout
   planKey?: string;
@@ -23,7 +24,8 @@ export function BillingActions({
   className,
   hasSubscription,
   hasStripeCustomer,
-  cancelAtPeriodEnd,
+  hasCreemCustomer,
+  subscriptionProvider,
   planKey,
   packKey,
   type,
@@ -35,7 +37,12 @@ export function BillingActions({
   const handlePortal = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/payment/portal", { method: "POST" });
+      const provider = subscriptionProvider || "stripe";
+      const res = await fetch("/api/payment/portal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ provider }),
+      });
       if (!res.ok) throw new Error("Failed to open portal");
       const { url } = await res.json();
       router.push(url);
@@ -50,7 +57,7 @@ export function BillingActions({
     setLoading(true);
     try {
       const body: Record<string, string> = {
-        type: type!,
+        type: type ?? "subscription",
         provider: "stripe",
       };
 
@@ -79,14 +86,10 @@ export function BillingActions({
 
   // Subscription management button
   if (hasSubscription !== undefined) {
-    if (hasSubscription && hasStripeCustomer) {
+    const canManage = hasSubscription && (hasStripeCustomer || hasCreemCustomer);
+    if (canManage) {
       return (
-        <Button
-          variant="outline"
-          className={className}
-          onClick={handlePortal}
-          disabled={loading}
-        >
+        <Button variant="outline" className={className} onClick={handlePortal} disabled={loading}>
           {loading ? "Loading..." : "Manage Subscription"}
         </Button>
       );

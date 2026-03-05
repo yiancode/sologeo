@@ -1,19 +1,17 @@
-import { auth } from "@/lib/auth";
-import { db } from "@/db";
-import { creditAccount, creditTransaction } from "@/db/schema/credits";
-import { subscription } from "@/db/schema/subscriptions";
-import { user } from "@/db/schema/auth";
-import { eq, and, desc } from "drizzle-orm";
+import { format } from "date-fns";
+import { and, desc, eq } from "drizzle-orm";
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { BillingActions } from "@/components/billing/billing-actions";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { siteConfig } from "@/config/site.config";
-import { format } from "date-fns";
-import type { Metadata } from "next";
+import { db } from "@/db";
+import { user } from "@/db/schema/auth";
+import { creditAccount, creditTransaction } from "@/db/schema/credits";
+import { subscription } from "@/db/schema/subscriptions";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Billing" };
 
@@ -31,12 +29,7 @@ export default async function BillingPage() {
   const [activeSub] = await db
     .select()
     .from(subscription)
-    .where(
-      and(
-        eq(subscription.userId, session.user.id),
-        eq(subscription.status, "active")
-      )
-    );
+    .where(and(eq(subscription.userId, session.user.id), eq(subscription.status, "active")));
 
   const recentTransactions = await db
     .select()
@@ -58,7 +51,7 @@ export default async function BillingPage() {
           <CardTitle>Current Plan</CardTitle>
           <CardDescription>
             {activeSub
-              ? `Your subscription renews on ${format(activeSub.currentPeriodEnd!, "MMM d, yyyy")}`
+              ? `Your subscription renews on ${activeSub.currentPeriodEnd ? format(activeSub.currentPeriodEnd, "MMM d, yyyy") : "N/A"}`
               : "You're on the free plan"}
           </CardDescription>
         </CardHeader>
@@ -75,6 +68,8 @@ export default async function BillingPage() {
             <BillingActions
               hasSubscription={!!activeSub}
               hasStripeCustomer={!!appUser?.stripeCustomerId}
+              hasCreemCustomer={!!appUser?.creemCustomerId}
+              subscriptionProvider={activeSub?.provider}
               cancelAtPeriodEnd={activeSub?.cancelAtPeriodEnd}
             />
           </div>
@@ -86,7 +81,8 @@ export default async function BillingPage() {
         <CardHeader>
           <CardTitle>Credits</CardTitle>
           <CardDescription>
-            Current balance: <span className="font-semibold">{creditAcc?.balance ?? 0} credits</span>
+            Current balance:{" "}
+            <span className="font-semibold">{creditAcc?.balance ?? 0} credits</span>
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -98,11 +94,7 @@ export default async function BillingPage() {
                 <p className="text-xs text-muted-foreground mt-1">
                   Expires in {pack.expiryDays} days
                 </p>
-                <BillingActions
-                  packKey={pack.key}
-                  type="credits"
-                  className="w-full mt-3"
-                />
+                <BillingActions packKey={pack.key} type="credits" className="w-full mt-3" />
               </div>
             ))}
           </div>

@@ -1,6 +1,7 @@
-import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -10,8 +11,22 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="min-h-screen">
-      <div className="border-b px-6 py-4 flex items-center justify-between">
-        <h1 className="font-bold text-lg">Admin Console</h1>
+      <div className="border-b px-6 py-0 flex items-center justify-between">
+        <div className="flex items-center gap-1">
+          <span className="font-bold text-sm mr-4 py-4">Admin Console</span>
+          <Link
+            href="/admin"
+            className="px-3 py-4 text-sm text-muted-foreground hover:text-foreground border-b-2 border-transparent hover:border-foreground transition-colors"
+          >
+            Overview
+          </Link>
+          <Link
+            href="/admin/users"
+            className="px-3 py-4 text-sm text-muted-foreground hover:text-foreground border-b-2 border-transparent hover:border-foreground transition-colors"
+          >
+            Users
+          </Link>
+        </div>
         <span className="text-sm text-muted-foreground">{session.user.email}</span>
       </div>
       <main>{children}</main>

@@ -1,10 +1,11 @@
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { admin, genericOAuth } from "better-auth/plugins";
+import { nanoid } from "nanoid";
 import { siteConfig } from "@/config/site.config";
 import { db } from "@/db";
 import { creditAccount, creditBatch, creditTransaction } from "@/db/schema/credits";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { betterAuth } from "better-auth";
-import { admin, genericOAuth } from "better-auth/plugins";
-import { nanoid } from "nanoid";
+import { sendResetPasswordEmail, sendVerificationEmail } from "@/mail";
 
 export const auth = betterAuth({
   baseURL: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
@@ -24,15 +25,13 @@ export const auth = betterAuth({
     enabled: siteConfig.auth.enabledProviders.includes("email"),
     requireEmailVerification: true,
     async sendResetPassword({ user, url }) {
-      // TODO: send email via Resend
-      console.log("Reset password URL for", user.email, ":", url);
+      await sendResetPasswordEmail(user.email, user.name, url);
     },
   },
   emailVerification: {
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
-      // TODO: send email via Resend
-      console.log("Verification URL for", user.email, ":", url);
+      await sendVerificationEmail(user.email, user.name, url);
     },
   },
   socialProviders: {
@@ -75,6 +74,11 @@ export const auth = betterAuth({
         input: false,
       },
       stripeCustomerId: {
+        type: "string",
+        required: false,
+        input: false,
+      },
+      creemCustomerId: {
         type: "string",
         required: false,
         input: false,
@@ -157,7 +161,7 @@ async function onCreateUser(userId: string) {
   if (credits <= 0) return;
 
   try {
-    const now = new Date();
+    const _now = new Date();
     const batchId = nanoid();
     const txId = nanoid();
     const accountId = nanoid();

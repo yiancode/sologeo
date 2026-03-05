@@ -1,11 +1,12 @@
-import { db } from "@/db";
-import { subscription } from "@/db/schema/subscriptions";
-import { addCredits } from "@/lib/ai/credits";
-import { siteConfig } from "@/config/site.config";
-import { CreemProvider } from "@/lib/payment/creem";
 import { eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { type NextRequest, NextResponse } from "next/server";
+import { siteConfig } from "@/config/site.config";
+import { db } from "@/db";
+import { user } from "@/db/schema/auth";
+import { subscription } from "@/db/schema/subscriptions";
+import { addCredits } from "@/lib/ai/credits";
+import { CreemProvider } from "@/lib/payment/creem";
 
 export async function POST(request: NextRequest) {
   const body = await request.text();
@@ -25,8 +26,16 @@ export async function POST(request: NextRequest) {
 
     switch (type) {
       case "checkout.completed": {
-        const { customer_id, metadata, product_id, mode } = data as Record<string, unknown>;
+        const { customer_id, metadata, mode } = data as Record<string, unknown>;
         const { userId, planKey } = (metadata as Record<string, string>) || {};
+
+        // Store Creem customer ID on the user
+        if (userId && customer_id) {
+          await db
+            .update(user)
+            .set({ creemCustomerId: customer_id as string })
+            .where(eq(user.id, userId as string));
+        }
 
         if (mode === "payment" && planKey) {
           const pack = siteConfig.creditPacks.find((p) => p.key === planKey);
@@ -44,11 +53,19 @@ export async function POST(request: NextRequest) {
       }
 
       case "subscription.active": {
-        const { subscription_id, customer_id, product_id, metadata, current_period_end, current_period_start } =
+        const { subscription_id, customer_id, metadata, current_period_end, current_period_start } =
           data as Record<string, unknown>;
         const { userId, planKey, interval } = (metadata as Record<string, string>) || {};
 
         if (!userId) break;
+
+        // Store Creem customer ID on the user
+        if (customer_id) {
+          await db
+            .update(user)
+            .set({ creemCustomerId: customer_id as string })
+            .where(eq(user.id, userId as string));
+        }
 
         await db
           .insert(subscription)

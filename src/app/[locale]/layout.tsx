@@ -1,9 +1,10 @@
-import { ThemeProvider } from "@/components/providers/theme-provider";
-import { siteConfig } from "@/config/site.config";
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { Toaster } from "sonner";
+import { AnalyticsProvider } from "@/components/providers/analytics-provider";
+import { ThemeProvider } from "@/components/providers/theme-provider";
+import { siteConfig } from "@/config/site.config";
 
 export const metadata: Metadata = {
   title: {
@@ -55,9 +56,15 @@ export default async function LocaleLayout({
     <html lang={locale} suppressHydrationWarning>
       <body>
         <NextIntlClientProvider messages={messages}>
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
             {children}
             <Toaster richColors />
+            <AnalyticsProvider />
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

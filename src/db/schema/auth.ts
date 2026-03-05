@@ -1,11 +1,4 @@
-import {
-  boolean,
-  index,
-  integer,
-  pgTable,
-  text,
-  timestamp,
-} from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 // Better Auth standard tables + extended fields
 export const user = pgTable(
@@ -22,6 +15,7 @@ export const user = pgTable(
     banReason: text("ban_reason"),
     banExpires: timestamp("ban_expires"),
     stripeCustomerId: text("stripe_customer_id").unique(),
+    creemCustomerId: text("creem_customer_id").unique(),
     // LinuxDo fields
     linuxdoId: text("linuxdo_id").unique(),
     linuxdoTrustLevel: integer("linuxdo_trust_level"),

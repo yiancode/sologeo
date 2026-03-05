@@ -104,6 +104,62 @@
     "prev": "上一篇",
     "next": "下一篇"
   },
+  "settings": {
+    "title": "设置",
+    "profile": "个人资料",
+    "profileDesc": "更新你的显示名称",
+    "displayName": "显示名称",
+    "saveChanges": "保存更改",
+    "saving": "保存中...",
+    "account": "账号",
+    "accountDesc": "管理你的账号会话",
+    "signOut": "退出登录",
+    "nameUpdated": "名称更新成功",
+    "updateFailed": "名称更新失败"
+  },
+  "image": {
+    "title": "AI 图片生成",
+    "prompt": "提示词",
+    "promptPlaceholder": "赛博朋克风格的未来城市，夕阳下，超精细...",
+    "size": "尺寸",
+    "generate": "生成",
+    "generating": "生成中...",
+    "emptyState": "生成的图片将在此显示",
+    "download": "下载",
+    "credits": "积分"
+  },
+  "admin": {
+    "title": "管理后台",
+    "overview": "概览",
+    "users": "用户",
+    "totalUsers": "总用户数",
+    "activeSubscriptions": "活跃订阅",
+    "aiRequests": "AI 请求数",
+    "newUsers": "新增用户",
+    "thisMonth": "本月",
+    "lastDays": "最近 30 天",
+    "recentUsage": "近期 AI 使用记录"
+  },
+  "forgotPassword": {
+    "title": "重置密码",
+    "subtitle": "输入邮箱，我们将发送重置链接。",
+    "sendLink": "发送重置链接",
+    "sending": "发送中...",
+    "checkEmail": "查看邮箱",
+    "checkEmailDesc": "如果 {email} 对应的账号存在，你将收到密码重置链接。",
+    "backToSignIn": "返回登录"
+  },
+  "resetPassword": {
+    "title": "设置新密码",
+    "subtitle": "在下方输入你的新密码。",
+    "newPassword": "新密码",
+    "confirmPassword": "确认密码",
+    "reset": "重置密码",
+    "resetting": "重置中...",
+    "invalidLink": "无效链接",
+    "invalidLinkDesc": "此密码重置链接无效或已过期。",
+    "success": "密码重置成功"
+  },
   "footer": {
     "product": "产品",
     "company": "公司",

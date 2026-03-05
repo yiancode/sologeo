@@ -1,0 +1,134 @@
+"use client";
+
+import {
+  CreditCard,
+  ImageIcon,
+  LayoutDashboard,
+  Menu,
+  MessageSquare,
+  Settings,
+  Shield,
+  X,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname as useNextPathname } from "next/navigation";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+interface SidebarProps {
+  userEmail: string;
+  isAdmin: boolean;
+}
+
+const getNavItems = (isAdmin: boolean) => [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { href: "/ai/chat", label: "AI Chat", icon: MessageSquare, exact: false },
+  { href: "/ai/image", label: "AI Image", icon: ImageIcon, exact: false },
+  { href: "/settings/billing", label: "Billing", icon: CreditCard, exact: true },
+  { href: "/settings", label: "Settings", icon: Settings, exact: true },
+  ...(isAdmin ? [{ href: "/admin", label: "Admin", icon: Shield, exact: false }] : []),
+];
+
+function NavLinks({
+  items,
+  pathname,
+  onNavigate,
+}: {
+  items: ReturnType<typeof getNavItems>;
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  return (
+    <>
+      {items.map(({ href, label, icon: Icon, exact }) => {
+        const isActive = exact ? pathname === href : pathname.startsWith(href);
+        return (
+          <Link
+            key={href}
+            href={href}
+            onClick={onNavigate}
+            className={cn(
+              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+              isActive
+                ? "bg-accent text-accent-foreground font-medium"
+                : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            )}
+          >
+            <Icon className="h-4 w-4" />
+            {label}
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
+export function DashboardSidebar({ userEmail, isAdmin }: SidebarProps) {
+  const rawPathname = useNextPathname();
+  // Strip locale prefix: /zh/dashboard → /dashboard, /dashboard → /dashboard
+  const pathname = rawPathname.replace(/^\/(zh|en)/, "") || "/";
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const navItems = getNavItems(isAdmin);
+
+  return (
+    <>
+      {/* Mobile top bar */}
+      <div className="md:hidden flex items-center justify-between border-b px-4 h-14 bg-background">
+        <Link href="/" className="font-bold text-lg">
+          SoloSaaS
+        </Link>
+        <Button variant="ghost" size="icon" onClick={() => setMobileOpen(true)}>
+          <Menu className="h-5 w-5" />
+        </Button>
+      </div>
+
+      {/* Mobile drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close sidebar"
+          />
+          <aside className="absolute left-0 top-0 bottom-0 w-64 bg-background border-r flex flex-col">
+            <div className="flex h-14 items-center justify-between border-b px-4">
+              <Link href="/" className="font-bold text-lg" onClick={() => setMobileOpen(false)}>
+                SoloSaaS
+              </Link>
+              <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)}>
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+            <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+              <NavLinks
+                items={navItems}
+                pathname={pathname}
+                onNavigate={() => setMobileOpen(false)}
+              />
+            </nav>
+            <div className="border-t p-4">
+              <p className="text-xs text-muted-foreground truncate">{userEmail}</p>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* Desktop sidebar */}
+      <aside className="hidden md:flex w-56 flex-col border-r bg-muted/20 flex-shrink-0">
+        <div className="flex h-14 items-center border-b px-6">
+          <Link href="/" className="font-bold text-lg">
+            SoloSaaS
+          </Link>
+        </div>
+        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+          <NavLinks items={navItems} pathname={pathname} />
+        </nav>
+        <div className="border-t p-4">
+          <p className="text-xs text-muted-foreground truncate">{userEmail}</p>
+        </div>
+      </aside>
+    </>
+  );
+}
