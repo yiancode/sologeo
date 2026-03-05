@@ -1,10 +1,10 @@
 "use client";
 
-import { cn } from "@/lib/utils";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 
 interface SidebarDoc {
   slugAsParams: string;
@@ -93,9 +93,7 @@ export function DocsSidebar({ sections, locale }: DocsSidebarProps) {
 
       {/* Desktop sidebar */}
       <aside className="hidden w-56 shrink-0 lg:block">
-        <div className="sticky top-20 max-h-[calc(100vh-5rem)] overflow-y-auto pr-4">
-          {nav}
-        </div>
+        <div className="sticky top-20 max-h-[calc(100vh-5rem)] overflow-y-auto pr-4">{nav}</div>
       </aside>
     </>
   );

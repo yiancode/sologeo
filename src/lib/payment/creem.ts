@@ -16,11 +16,7 @@ export class CreemProvider implements PaymentProvider {
     return "https://api.creem.io/v1";
   }
 
-  private async request<T>(
-    method: string,
-    path: string,
-    body?: unknown
-  ): Promise<T> {
+  private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const res = await fetch(`${this.baseUrl}${path}`, {
       method,
       headers: {
@@ -85,7 +81,7 @@ export class CreemProvider implements PaymentProvider {
 
   constructWebhookEvent(body: string, signature: string): unknown {
     // Creem webhook verification
-    const crypto = require("crypto");
+    const crypto = require("node:crypto");
     const expectedSig = crypto
       .createHmac("sha256", process.env.CREEM_WEBHOOK_SECRET!)
       .update(body)

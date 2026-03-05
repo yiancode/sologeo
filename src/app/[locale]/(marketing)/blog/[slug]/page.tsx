@@ -1,13 +1,13 @@
+import { Calendar, ChevronLeft, Clock, Tag } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { MdxContent } from "@/components/blog/mdx-content";
 import { PostCard } from "@/components/blog/post-card";
 import { Toc } from "@/components/blog/toc";
 import { siteConfig } from "@/config/site.config";
 import { formatReadingTime, getPostBySlug, getPostsByLocale, getRelatedPosts } from "@/lib/blog";
-import { Calendar, ChevronLeft, Clock, Tag } from "lucide-react";
-import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import Link from "next/link";
-import { notFound } from "next/navigation";
 
 interface PostPageProps {
   params: Promise<{ locale: string; slug: string }>;

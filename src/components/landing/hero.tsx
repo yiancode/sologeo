@@ -1,7 +1,7 @@
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site.config";
-import Link from "next/link";
 
 export function Hero() {
   const { hero } = siteConfig.landing;

@@ -1,15 +1,15 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { ModelSelector } from "./model-selector";
-import { siteConfig } from "@/config/site.config";
 import { useChat } from "ai/react";
 import { ArrowUp, Bot, User } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { siteConfig } from "@/config/site.config";
 import { cn } from "@/lib/utils";
+import { ModelSelector } from "./model-selector";
 
 interface ChatInterfaceProps {
   initialBalance: number;
@@ -29,7 +29,7 @@ export function ChatInterface({ initialBalance }: ChatInterfaceProps) {
       const creditsUsed = response.headers.get("X-Credits-Used");
 
       if (newChatId && !chatId) setChatId(newChatId);
-      if (creditsUsed) setBalance((b) => Math.max(0, b - parseInt(creditsUsed)));
+      if (creditsUsed) setBalance((b) => Math.max(0, b - parseInt(creditsUsed, 10)));
     },
     onError: (error) => {
       const message = error.message;
@@ -52,10 +52,7 @@ export function ChatInterface({ initialBalance }: ChatInterfaceProps) {
         <h1 className="font-semibold">AI Chat</h1>
         <div className="flex items-center gap-3">
           <span className="text-sm text-muted-foreground">{balance} credits</span>
-          <ModelSelector
-            selectedModel={selectedModel}
-            onModelChange={setSelectedModel}
-          />
+          <ModelSelector selectedModel={selectedModel} onModelChange={setSelectedModel} />
         </div>
       </div>
 
@@ -89,9 +86,7 @@ export function ChatInterface({ initialBalance }: ChatInterfaceProps) {
                 <div
                   className={cn(
                     "rounded-lg px-4 py-2 max-w-[80%] text-sm",
-                    message.role === "user"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted"
+                    message.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"
                   )}
                 >
                   <p className="whitespace-pre-wrap">{message.content}</p>

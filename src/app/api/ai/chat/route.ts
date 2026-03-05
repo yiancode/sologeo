@@ -1,13 +1,12 @@
-import { auth } from "@/lib/auth";
-import { deductCredits, getBalance } from "@/lib/ai/credits";
-import { getEnabledModels, getModel, getModelCredits } from "@/lib/ai/providers";
-import { db } from "@/db";
-import { aiChat, aiMessage, aiUsageLog } from "@/db/schema/ai";
-import { siteConfig } from "@/config/site.config";
 import { streamText } from "ai";
 import { nanoid } from "nanoid";
 import { type NextRequest, NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { siteConfig } from "@/config/site.config";
+import { db } from "@/db";
+import { aiChat, aiMessage, aiUsageLog } from "@/db/schema/ai";
+import { deductCredits, getBalance } from "@/lib/ai/credits";
+import { getEnabledModels, getModel, getModelCredits } from "@/lib/ai/providers";
+import { auth } from "@/lib/auth";
 
 export const maxDuration = 60;
 

@@ -1,7 +1,7 @@
-import { db } from "@/db";
-import { creditAccount, creditBatch, creditTransaction } from "@/db/schema/credits";
 import { and, asc, eq, gt, isNull, or } from "drizzle-orm";
 import { nanoid } from "nanoid";
+import { db } from "@/db";
+import { creditAccount, creditBatch, creditTransaction } from "@/db/schema/credits";
 
 /**
  * Deduct credits from a user's account using FIFO batch ordering.
@@ -19,15 +19,10 @@ export async function deductCredits(
 
   await db.transaction(async (tx) => {
     // 1. Check current balance
-    const [account] = await tx
-      .select()
-      .from(creditAccount)
-      .where(eq(creditAccount.userId, userId));
+    const [account] = await tx.select().from(creditAccount).where(eq(creditAccount.userId, userId));
 
     if (!account || account.balance < amount) {
-      throw new Error(
-        `Insufficient credits: balance ${account?.balance ?? 0}, required ${amount}`
-      );
+      throw new Error(`Insufficient credits: balance ${account?.balance ?? 0}, required ${amount}`);
     }
 
     // 2. FIFO: Get batches ordered by (expiresAt ASC NULLS LAST, createdAt ASC)
@@ -38,10 +33,7 @@ export async function deductCredits(
         and(
           eq(creditBatch.userId, userId),
           gt(creditBatch.remaining, 0),
-          or(
-            isNull(creditBatch.expiresAt),
-            gt(creditBatch.expiresAt, new Date())
-          )
+          or(isNull(creditBatch.expiresAt), gt(creditBatch.expiresAt, new Date()))
         )
       )
       .orderBy(asc(creditBatch.expiresAt), asc(creditBatch.createdAt));
@@ -101,9 +93,7 @@ export async function addCredits(
   if (amount <= 0) return;
 
   await db.transaction(async (tx) => {
-    const expiresAt = expiryDays
-      ? new Date(Date.now() + expiryDays * 24 * 60 * 60 * 1000)
-      : null;
+    const expiresAt = expiryDays ? new Date(Date.now() + expiryDays * 24 * 60 * 60 * 1000) : null;
 
     const batchId = nanoid();
 
@@ -137,7 +127,14 @@ export async function addCredits(
       await tx.insert(creditTransaction).values({
         id: nanoid(),
         userId,
-        type: source === "purchase" ? "purchase" : source === "subscription_grant" ? "subscription_grant" : source === "admin_adjust" ? "admin_adjust" : "register_gift",
+        type:
+          source === "purchase"
+            ? "purchase"
+            : source === "subscription_grant"
+              ? "subscription_grant"
+              : source === "admin_adjust"
+                ? "admin_adjust"
+                : "register_gift",
         amount,
         balance: newBalance,
         batchId,

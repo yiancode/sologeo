@@ -1,8 +1,8 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { TagList } from "@/components/blog/tag-list";
 import { siteConfig } from "@/config/site.config";
 import { getAllTags } from "@/lib/blog";
-import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 
 interface TagsPageProps {
   params: Promise<{ locale: string }>;

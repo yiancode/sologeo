@@ -1,7 +1,7 @@
-import { db } from "@/db";
-import { wechatLoginSession } from "@/db/schema/auth";
 import { eq } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
+import { db } from "@/db";
+import { wechatLoginSession } from "@/db/schema/auth";
 
 /**
  * GET /api/wechat/sse?sceneId=xxx

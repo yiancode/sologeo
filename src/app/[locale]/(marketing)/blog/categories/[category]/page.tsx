@@ -1,11 +1,11 @@
+import { ChevronLeft } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { Pagination } from "@/components/blog/pagination";
 import { PostCard } from "@/components/blog/post-card";
 import { siteConfig } from "@/config/site.config";
 import { getPostsByCategory, paginatePosts } from "@/lib/blog";
-import { ChevronLeft } from "lucide-react";
-import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import Link from "next/link";
 
 interface CategoryPageProps {
   params: Promise<{ locale: string; category: string }>;

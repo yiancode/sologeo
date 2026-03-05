@@ -1,5 +1,9 @@
 "use client";
 
+import { MoreHorizontal } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -8,10 +12,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { toast } from "sonner";
 import { authClient } from "@/lib/auth/client";
 
 interface AdminUserActionsProps {
@@ -57,14 +57,14 @@ export function AdminUserActions({ userId, role, banned }: AdminUserActionsProps
 
   const handleGrantCredits = async () => {
     const amount = prompt("Enter credits amount to grant:");
-    if (!amount || isNaN(parseInt(amount))) return;
+    if (!amount || Number.isNaN(parseInt(amount, 10))) return;
 
     setLoading(true);
     try {
       const res = await fetch("/api/admin/credits", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, amount: parseInt(amount) }),
+        body: JSON.stringify({ userId, amount: parseInt(amount, 10) }),
       });
 
       if (!res.ok) throw new Error("Failed");
@@ -85,16 +85,10 @@ export function AdminUserActions({ userId, role, banned }: AdminUserActionsProps
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => handleRoleChange("user")}>
-          Set as User
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleRoleChange("admin")}>
-          Set as Admin
-        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => handleRoleChange("user")}>Set as User</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => handleRoleChange("admin")}>Set as Admin</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handleGrantCredits}>
-          Grant Credits
-        </DropdownMenuItem>
+        <DropdownMenuItem onClick={handleGrantCredits}>Grant Credits</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={handleBan}

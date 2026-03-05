@@ -1,6 +1,6 @@
+import type { Metadata } from "next";
 import { Pricing } from "@/components/landing/pricing";
 import { siteConfig } from "@/config/site.config";
-import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Pricing",

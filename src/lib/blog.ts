@@ -9,7 +9,9 @@ export function getPostsByLocale(locale: string): Post[] {
 }
 
 export function getPostBySlug(slug: string, locale: string): Post | undefined {
-  return posts.find((post) => post.slugAsParams === slug && post.locale === locale && post.published);
+  return posts.find(
+    (post) => post.slugAsParams === slug && post.locale === locale && post.published
+  );
 }
 
 export function getAllTags(locale: string): { tag: string; count: number }[] {

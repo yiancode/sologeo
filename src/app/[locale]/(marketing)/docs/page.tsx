@@ -1,5 +1,5 @@
-import { getDocsByLocale } from "@/lib/docs";
 import { redirect } from "next/navigation";
+import { getDocsByLocale } from "@/lib/docs";
 
 interface DocsPageProps {
   params: Promise<{ locale: string }>;

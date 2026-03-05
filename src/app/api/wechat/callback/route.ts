@@ -1,8 +1,8 @@
-import { db } from "@/db";
-import { session, user, wechatLoginSession } from "@/db/schema/auth";
 import { eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { type NextRequest, NextResponse } from "next/server";
+import { db } from "@/db";
+import { session, user, wechatLoginSession } from "@/db/schema/auth";
 
 const WECHAT_APP_ID = process.env.WECHAT_APP_ID!;
 const WECHAT_APP_SECRET = process.env.WECHAT_APP_SECRET!;

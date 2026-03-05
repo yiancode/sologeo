@@ -1,7 +1,7 @@
-import { auth } from "@/lib/auth";
-import { siteConfig } from "@/config/site.config";
-import { getPaymentProvider } from "@/lib/payment";
 import { type NextRequest, NextResponse } from "next/server";
+import { siteConfig } from "@/config/site.config";
+import { auth } from "@/lib/auth";
+import { getPaymentProvider } from "@/lib/payment";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL!;
 
@@ -12,8 +12,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { type, planKey, interval = "monthly", priceId, provider = "stripe", currency = "usd" } =
-      await request.json();
+    const {
+      type,
+      planKey,
+      interval = "monthly",
+      priceId,
+      provider = "stripe",
+      currency = "usd",
+    } = await request.json();
 
     const paymentProvider = getPaymentProvider(provider);
     let url: string;

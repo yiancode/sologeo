@@ -1,7 +1,7 @@
 "use client";
 
-import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
 
 interface TocItem {
   title: string;
@@ -61,7 +61,11 @@ function TocItems({
   items,
   activeId,
   depth,
-}: { items: TocItem[]; activeId: string; depth: number }) {
+}: {
+  items: TocItem[];
+  activeId: string;
+  depth: number;
+}) {
   return (
     <ul className={cn(depth > 0 && "ml-3")}>
       {items.map((item) => {

@@ -1,14 +1,12 @@
-import { auth } from "@/lib/auth";
-import { db } from "@/db";
-import { user } from "@/db/schema/auth";
-import { creditAccount } from "@/db/schema/credits";
-import { eq } from "drizzle-orm";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
-import { AdminUserActions } from "@/components/admin/admin-user-actions";
 import { format } from "date-fns";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { AdminUserActions } from "@/components/admin/admin-user-actions";
+import { Badge } from "@/components/ui/badge";
+import { db } from "@/db";
+import { user } from "@/db/schema/auth";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Admin - Users" };
 
@@ -46,9 +44,7 @@ export default async function AdminUsersPage() {
                   </div>
                 </td>
                 <td className="px-4 py-3">
-                  <Badge variant={u.role === "admin" ? "default" : "secondary"}>
-                    {u.role}
-                  </Badge>
+                  <Badge variant={u.role === "admin" ? "default" : "secondary"}>{u.role}</Badge>
                 </td>
                 <td className="px-4 py-3">
                   {u.banned ? (

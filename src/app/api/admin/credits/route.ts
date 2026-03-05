@@ -1,6 +1,6 @@
-import { auth } from "@/lib/auth";
-import { addCredits } from "@/lib/ai/credits";
 import { type NextRequest, NextResponse } from "next/server";
+import { addCredits } from "@/lib/ai/credits";
+import { auth } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
   const session = await auth.api.getSession({ headers: request.headers });
@@ -15,12 +15,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid parameters" }, { status: 400 });
   }
 
-  await addCredits(
-    userId,
-    amount,
-    "admin_adjust",
-    `Admin grant by ${session.user.email}`
-  );
+  await addCredits(userId, amount, "admin_adjust", `Admin grant by ${session.user.email}`);
 
   return NextResponse.json({ success: true });
 }

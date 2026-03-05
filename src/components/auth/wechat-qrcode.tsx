@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
@@ -81,7 +81,7 @@ export function WechatQRCode() {
     return () => {
       eventSourceRef.current?.close();
     };
-  }, []);
+  }, [fetchQRCode]);
 
   return (
     <div className="flex flex-col items-center gap-4">
@@ -139,11 +139,6 @@ function QRCodeImage({ url }: { url: string }) {
 
   return (
     // biome-ignore lint/a11y/useAltText: QR code for WeChat login
-    <img
-      src={qrImageUrl}
-      width={180}
-      height={180}
-      className="rounded"
-    />
+    <img src={qrImageUrl} width={180} height={180} className="rounded" />
   );
 }

@@ -1,13 +1,13 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { MdxContent } from "@/components/blog/mdx-content";
 import { Toc } from "@/components/blog/toc";
 import { DocsSidebar } from "@/components/docs/sidebar";
 import { siteConfig } from "@/config/site.config";
 import { getAdjacentDocs, getDocBySlug, getDocSections, getDocsByLocale } from "@/lib/docs";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import Link from "next/link";
-import { notFound } from "next/navigation";
 
 interface DocPageProps {
   params: Promise<{ locale: string; slug: string }>;

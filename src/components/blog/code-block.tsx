@@ -3,8 +3,7 @@ import { CopyButton } from "./copy-button";
 
 export function CodeBlock(props: ComponentPropsWithoutRef<"pre">) {
   const codeEl = props.children as React.ReactElement<{ children?: string; className?: string }>;
-  const raw =
-    typeof codeEl?.props?.children === "string" ? codeEl.props.children : "";
+  const raw = typeof codeEl?.props?.children === "string" ? codeEl.props.children : "";
   const title = (props as Record<string, unknown>)["data-title"] as string | undefined;
 
   return (

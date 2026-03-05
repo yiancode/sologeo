@@ -1,6 +1,6 @@
-import { siteConfig } from "@/config/site.config";
-import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { siteConfig } from "@/config/site.config";
 
 export async function Footer() {
   const t = await getTranslations("footer");
@@ -14,9 +14,7 @@ export async function Footer() {
             <Link href="/" className="font-bold text-lg">
               {siteConfig.name}
             </Link>
-            <p className="mt-2 text-sm text-muted-foreground max-w-xs">
-              {siteConfig.description}
-            </p>
+            <p className="mt-2 text-sm text-muted-foreground max-w-xs">{siteConfig.description}</p>
           </div>
 
           {/* Product */}
@@ -51,22 +49,40 @@ export async function Footer() {
             <h3 className="font-semibold text-sm mb-3">{t("company")}</h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
-                <Link href={siteConfig.social.github} className="hover:text-foreground transition-colors" target="_blank" rel="noopener noreferrer">
+                <Link
+                  href={siteConfig.social.github}
+                  className="hover:text-foreground transition-colors"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   GitHub
                 </Link>
               </li>
               <li>
-                <Link href={siteConfig.social.twitter} className="hover:text-foreground transition-colors" target="_blank" rel="noopener noreferrer">
+                <Link
+                  href={siteConfig.social.twitter}
+                  className="hover:text-foreground transition-colors"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Twitter
                 </Link>
               </li>
               <li>
-                <Link href={siteConfig.social.discord} className="hover:text-foreground transition-colors" target="_blank" rel="noopener noreferrer">
+                <Link
+                  href={siteConfig.social.discord}
+                  className="hover:text-foreground transition-colors"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Discord
                 </Link>
               </li>
               <li>
-                <a href={`mailto:${siteConfig.social.email}`} className="hover:text-foreground transition-colors">
+                <a
+                  href={`mailto:${siteConfig.social.email}`}
+                  className="hover:text-foreground transition-colors"
+                >
                   {t("contact")}
                 </a>
               </li>

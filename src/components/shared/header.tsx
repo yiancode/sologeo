@@ -1,5 +1,10 @@
 "use client";
 
+import { Menu, X } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,12 +16,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { siteConfig } from "@/config/site.config";
 import { signOut, useSession } from "@/lib/auth/client";
-import { cn } from "@/lib/utils";
-import { Menu, X } from "lucide-react";
-import { useTranslations } from "next-intl";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { ThemeToggle } from "./theme-toggle";
 
 export function Header() {

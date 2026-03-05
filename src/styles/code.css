@@ -3,12 +3,12 @@
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background-color: var(--shiki-light-bg, var(--muted)) !important;
+  background-color: var(--shiki-light-bg, var(--muted));
   padding: 1rem;
 }
 
 .dark [data-rehype-pretty-code-figure] pre {
-  background-color: var(--shiki-dark-bg, var(--muted)) !important;
+  background-color: var(--shiki-dark-bg, var(--muted));
 }
 
 [data-rehype-pretty-code-figure] code {

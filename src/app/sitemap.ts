@@ -1,6 +1,6 @@
+import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site.config";
 import { getPostsByLocale } from "@/lib/blog";
-import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.url;

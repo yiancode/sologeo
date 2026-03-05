@@ -1,6 +1,6 @@
-import { cn } from "@/lib/utils";
 import { AlertCircle, AlertTriangle, CheckCircle, Info } from "lucide-react";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 const variants = {
   info: {

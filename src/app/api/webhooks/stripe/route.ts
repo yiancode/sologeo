@@ -1,13 +1,13 @@
+import { eq } from "drizzle-orm";
+import { nanoid } from "nanoid";
+import { type NextRequest, NextResponse } from "next/server";
+import type Stripe from "stripe";
+import { siteConfig } from "@/config/site.config";
 import { db } from "@/db";
 import { user } from "@/db/schema/auth";
 import { subscription } from "@/db/schema/subscriptions";
 import { addCredits } from "@/lib/ai/credits";
-import { siteConfig } from "@/config/site.config";
 import { StripeProvider } from "@/lib/payment/stripe";
-import { eq } from "drizzle-orm";
-import { nanoid } from "nanoid";
-import { type NextRequest, NextResponse } from "next/server";
-import Stripe from "stripe";
 
 // Disable body parsing to get raw body for signature verification
 export const config = { api: { bodyParser: false } };
@@ -92,7 +92,7 @@ async function handleSubscriptionUpdate(stripeSubscription: Stripe.Subscription)
   if (!userId) return;
 
   const planId = stripeSubscription.metadata?.planKey || "pro";
-  const priceId = stripeSubscription.items.data[0]?.price?.id;
+  const _priceId = stripeSubscription.items.data[0]?.price?.id;
 
   // Determine interval from price
   const interval =
@@ -107,7 +107,12 @@ async function handleSubscriptionUpdate(stripeSubscription: Stripe.Subscription)
       provider: "stripe",
       providerId: stripeSubscription.id,
       planId,
-      status: stripeSubscription.status as "active" | "canceled" | "past_due" | "trialing" | "incomplete",
+      status: stripeSubscription.status as
+        | "active"
+        | "canceled"
+        | "past_due"
+        | "trialing"
+        | "incomplete",
       interval,
       currentPeriodStart: new Date(stripeSubscription.current_period_start * 1000),
       currentPeriodEnd: new Date(stripeSubscription.current_period_end * 1000),
@@ -116,7 +121,12 @@ async function handleSubscriptionUpdate(stripeSubscription: Stripe.Subscription)
     .onConflictDoUpdate({
       target: subscription.providerId,
       set: {
-        status: stripeSubscription.status as "active" | "canceled" | "past_due" | "trialing" | "incomplete",
+        status: stripeSubscription.status as
+          | "active"
+          | "canceled"
+          | "past_due"
+          | "trialing"
+          | "incomplete",
         currentPeriodStart: new Date(stripeSubscription.current_period_start * 1000),
         currentPeriodEnd: new Date(stripeSubscription.current_period_end * 1000),
         cancelAtPeriodEnd: stripeSubscription.cancel_at_period_end,

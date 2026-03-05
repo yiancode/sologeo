@@ -7,8 +7,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getEnabledModels } from "@/lib/ai/providers";
 import { siteConfig } from "@/config/site.config";
+import { getEnabledModels } from "@/lib/ai/providers";
 
 interface ModelSelectorProps {
   selectedModel: string;

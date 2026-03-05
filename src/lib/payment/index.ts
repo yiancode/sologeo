@@ -38,8 +38,8 @@ export interface PaymentProvider {
   constructWebhookEvent(body: string, signature: string): unknown;
 }
 
-export { StripeProvider } from "./stripe";
 export { CreemProvider } from "./creem";
+export { StripeProvider } from "./stripe";
 
 /**
  * Get the appropriate payment provider based on config.

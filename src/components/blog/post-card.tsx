@@ -1,8 +1,8 @@
-import { formatReadingTime } from "@/lib/blog";
-import { cn } from "@/lib/utils";
 import { Calendar, Clock } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { formatReadingTime } from "@/lib/blog";
+import { cn } from "@/lib/utils";
 
 interface PostCardProps {
   slug: string;

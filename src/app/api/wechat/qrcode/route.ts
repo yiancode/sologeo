@@ -1,7 +1,7 @@
-import { db } from "@/db";
-import { wechatLoginSession } from "@/db/schema/auth";
 import { nanoid } from "nanoid";
 import { NextResponse } from "next/server";
+import { db } from "@/db";
+import { wechatLoginSession } from "@/db/schema/auth";
 
 const WECHAT_APP_ID = process.env.WECHAT_APP_ID!;
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL!;

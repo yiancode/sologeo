@@ -1,15 +1,15 @@
 "use client";
 
+import { Check } from "lucide-react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { siteConfig } from "@/config/site.config";
 import { useSession } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
-import { Check } from "lucide-react";
-import { useTranslations } from "next-intl";
-import Link from "next/link";
-import { useState } from "react";
 
 export function Pricing() {
   const t = useTranslations("pricing");
@@ -74,7 +74,8 @@ export function Pricing() {
                 <CardTitle>{plan.name}</CardTitle>
                 <CardDescription>
                   <span className="text-3xl font-bold text-foreground">
-                    ${interval === "monthly" ? plan.monthlyPrice : Math.floor(plan.yearlyPrice / 12)}
+                    $
+                    {interval === "monthly" ? plan.monthlyPrice : Math.floor(plan.yearlyPrice / 12)}
                   </span>
                   <span className="text-muted-foreground">{t("perMonth")}</span>
                   {interval === "yearly" && plan.yearlyPrice > 0 && (
@@ -99,11 +100,7 @@ export function Pricing() {
                   ))}
                 </ul>
 
-                <Button
-                  className="w-full"
-                  variant={plan.popular ? "default" : "outline"}
-                  asChild
-                >
+                <Button className="w-full" variant={plan.popular ? "default" : "outline"} asChild>
                   <Link href={session ? "/settings/billing" : "/sign-up"}>
                     {plan.monthlyPrice === 0 ? t("getStarted") : t("getStarted")}
                   </Link>

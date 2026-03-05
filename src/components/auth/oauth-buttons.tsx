@@ -1,11 +1,11 @@
 "use client";
 
-import { signIn } from "@/lib/auth/client";
-import { siteConfig } from "@/config/site.config";
-import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/config/site.config";
+import { signIn } from "@/lib/auth/client";
 
 interface OAuthButtonsProps {
   callbackURL?: string;

@@ -1,9 +1,9 @@
-import { ChatInterface } from "@/components/ai/chat-interface";
-import { auth } from "@/lib/auth";
-import { getBalance } from "@/lib/ai/credits";
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import type { Metadata } from "next";
+import { ChatInterface } from "@/components/ai/chat-interface";
+import { getBalance } from "@/lib/ai/credits";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "AI Chat" };
 

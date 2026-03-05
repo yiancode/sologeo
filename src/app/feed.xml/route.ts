@@ -1,6 +1,6 @@
+import { Feed } from "feed";
 import { siteConfig } from "@/config/site.config";
 import { getPostsByLocale } from "@/lib/blog";
-import { Feed } from "feed";
 
 export async function GET() {
   const feed = new Feed({

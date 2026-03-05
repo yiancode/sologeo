@@ -1,16 +1,16 @@
-import { auth } from "@/lib/auth";
-import { db } from "@/db";
-import { creditAccount } from "@/db/schema/credits";
-import { subscription } from "@/db/schema/subscriptions";
-import { aiUsageLog } from "@/db/schema/ai";
-import { eq, desc, and, gte } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
+import type { Metadata } from "next";
 import { headers } from "next/headers";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import Link from "next/link";
-import type { Metadata } from "next";
+import { db } from "@/db";
+import { aiUsageLog } from "@/db/schema/ai";
+import { creditAccount } from "@/db/schema/credits";
+import { subscription } from "@/db/schema/subscriptions";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -26,12 +26,7 @@ export default async function DashboardPage() {
   const [activeSub] = await db
     .select()
     .from(subscription)
-    .where(
-      and(
-        eq(subscription.userId, session.user.id),
-        eq(subscription.status, "active")
-      )
-    );
+    .where(and(eq(subscription.userId, session.user.id), eq(subscription.status, "active")));
 
   const recentUsage = await db
     .select()
@@ -65,9 +60,7 @@ export default async function DashboardPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Plan</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold capitalize">
-              {activeSub ? activeSub.planId : "Free"}
-            </p>
+            <p className="text-3xl font-bold capitalize">{activeSub ? activeSub.planId : "Free"}</p>
             {activeSub && (
               <Badge variant="secondary" className="mt-1 text-xs">
                 {activeSub.status}
@@ -116,9 +109,7 @@ export default async function DashboardPage() {
                     <span className="font-medium">{log.model}</span>
                     <span className="text-muted-foreground ml-2">({log.feature})</span>
                   </div>
-                  <div className="text-muted-foreground">
-                    -{log.creditsCharged} credits
-                  </div>
+                  <div className="text-muted-foreground">-{log.creditsCharged} credits</div>
                 </div>
               ))}
             </div>

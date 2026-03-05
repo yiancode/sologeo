@@ -1,11 +1,11 @@
-import { auth } from "@/lib/auth";
-import { deductCredits, getBalance } from "@/lib/ai/credits";
-import { db } from "@/db";
-import { aiUsageLog } from "@/db/schema/ai";
+import { createOpenAI } from "@ai-sdk/openai";
+import { experimental_generateImage as generateImage } from "ai";
 import { nanoid } from "nanoid";
 import { type NextRequest, NextResponse } from "next/server";
-import { experimental_generateImage as generateImage } from "ai";
-import { createOpenAI } from "@ai-sdk/openai";
+import { db } from "@/db";
+import { aiUsageLog } from "@/db/schema/ai";
+import { deductCredits, getBalance } from "@/lib/ai/credits";
+import { auth } from "@/lib/auth";
 
 const IMAGE_CREDITS = 20; // 20 credits per image generation
 
@@ -43,9 +43,10 @@ export async function POST(request: NextRequest) {
     });
 
     const latencyMs = Date.now() - startTime;
-    const imageUrl = result.image.base64 || result.image.uint8Array
-      ? `data:image/png;base64,${Buffer.from(result.image.uint8Array || []).toString("base64")}`
-      : null;
+    const imageUrl =
+      result.image.base64 || result.image.uint8Array
+        ? `data:image/png;base64,${Buffer.from(result.image.uint8Array || []).toString("base64")}`
+        : null;
 
     // Deduct credits
     await deductCredits(userId, IMAGE_CREDITS, `Image generation: DALL-E 3`);

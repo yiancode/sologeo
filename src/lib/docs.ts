@@ -26,7 +26,7 @@ export function getDocSections(locale: string): DocSection[] {
     if (!sectionMap.has(section)) {
       sectionMap.set(section, []);
     }
-    sectionMap.get(section)!.push(doc);
+    sectionMap.get(section)?.push(doc);
   }
 
   return Array.from(sectionMap.entries()).map(([title, docs]) => ({

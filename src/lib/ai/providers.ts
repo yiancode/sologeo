@@ -1,9 +1,9 @@
-import { siteConfig } from "@/config/site.config";
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createGroq } from "@ai-sdk/groq";
 import { createOpenAI } from "@ai-sdk/openai";
 import type { LanguageModel } from "ai";
+import { siteConfig } from "@/config/site.config";
 
 // OpenAI
 const openai = createOpenAI({

@@ -1,5 +1,5 @@
-import { cn } from "@/lib/utils";
 import type { ComponentPropsWithoutRef } from "react";
+import { cn } from "@/lib/utils";
 import { Callout } from "./callout";
 import { CodeBlock } from "./code-block";
 
@@ -40,7 +40,10 @@ export const mdxComponents = {
   ),
   li: (props: ComponentPropsWithoutRef<"li">) => <li className="leading-7" {...props} />,
   blockquote: (props: ComponentPropsWithoutRef<"blockquote">) => (
-    <blockquote className="mt-4 border-l-4 border-primary/30 pl-4 italic text-muted-foreground" {...props} />
+    <blockquote
+      className="mt-4 border-l-4 border-primary/30 pl-4 italic text-muted-foreground"
+      {...props}
+    />
   ),
   table: (props: ComponentPropsWithoutRef<"table">) => (
     <div className="my-6 w-full overflow-auto">
