@@ -1,37 +1,96 @@
 import { format } from "date-fns";
+import { count, desc, ilike, or } from "drizzle-orm";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminUserActions } from "@/components/admin/admin-user-actions";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { db } from "@/db";
 import { user } from "@/db/schema/auth";
 import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Admin - Users" };
 
-export default async function AdminUsersPage() {
+const PAGE_SIZE = 20;
+
+export default async function AdminUsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; q?: string }>;
+}) {
+  const t = await getTranslations("admin");
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session || session.user.role !== "admin") redirect("/dashboard");
 
-  const users = await db.select().from(user).limit(100);
+  const params = await searchParams;
+  const currentPage = Math.max(1, parseInt(params.page || "1", 10));
+  const searchQuery = params.q || "";
+
+  // Build where clause
+  const whereClause = searchQuery
+    ? or(
+        ilike(user.name, `%${searchQuery}%`),
+        ilike(user.email, `%${searchQuery}%`)
+      )
+    : undefined;
+
+  // Get total + page data
+  const [totalResult, users] = await Promise.all([
+    db
+      .select({ count: count() })
+      .from(user)
+      .where(whereClause)
+      .then((r) => r[0].count),
+    db
+      .select()
+      .from(user)
+      .where(whereClause)
+      .orderBy(desc(user.createdAt))
+      .limit(PAGE_SIZE)
+      .offset((currentPage - 1) * PAGE_SIZE),
+  ]);
+
+  const totalPages = Math.ceil(totalResult / PAGE_SIZE);
 
   return (
     <div className="p-6">
-      <div className="mb-6">
-        <h2 className="text-xl font-bold">Users</h2>
-        <p className="text-muted-foreground mt-1">{users.length} total users</p>
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h2 className="text-xl font-bold">{t("users")}</h2>
+          <p className="text-muted-foreground mt-1">
+            {t("totalUsersCount", { count: totalResult })}
+          </p>
+        </div>
       </div>
+
+      {/* Search */}
+      <form className="mb-4">
+        <div className="flex gap-2 max-w-md">
+          <input
+            type="text"
+            name="q"
+            defaultValue={searchQuery}
+            placeholder="Search by name or email..."
+            className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+          <Button type="submit" size="sm">
+            Search
+          </Button>
+        </div>
+      </form>
 
       <div className="rounded-lg border overflow-hidden">
         <table className="w-full text-sm">
           <thead className="bg-muted/50">
             <tr>
-              <th className="text-left px-4 py-3 font-medium">User</th>
-              <th className="text-left px-4 py-3 font-medium">Role</th>
-              <th className="text-left px-4 py-3 font-medium">Status</th>
-              <th className="text-left px-4 py-3 font-medium">Joined</th>
-              <th className="text-right px-4 py-3 font-medium">Actions</th>
+              <th className="text-left px-4 py-3 font-medium">{t("user")}</th>
+              <th className="text-left px-4 py-3 font-medium">{t("role")}</th>
+              <th className="text-left px-4 py-3 font-medium">{t("status")}</th>
+              <th className="text-left px-4 py-3 font-medium">{t("joined")}</th>
+              <th className="text-right px-4 py-3 font-medium">{t("actions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -48,9 +107,9 @@ export default async function AdminUsersPage() {
                 </td>
                 <td className="px-4 py-3">
                   {u.banned ? (
-                    <Badge variant="destructive">Banned</Badge>
+                    <Badge variant="destructive">{t("banned")}</Badge>
                   ) : (
-                    <Badge variant="outline">Active</Badge>
+                    <Badge variant="outline">{t("active")}</Badge>
                   )}
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">
@@ -64,6 +123,33 @@ export default async function AdminUsersPage() {
           </tbody>
         </table>
       </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="mt-4 flex items-center justify-center gap-2">
+          {currentPage > 1 && (
+            <Button variant="outline" size="sm" asChild>
+              <Link
+                href={`/admin/users?page=${currentPage - 1}${searchQuery ? `&q=${searchQuery}` : ""}`}
+              >
+                ← Previous
+              </Link>
+            </Button>
+          )}
+          <span className="text-sm text-muted-foreground">
+            Page {currentPage} of {totalPages}
+          </span>
+          {currentPage < totalPages && (
+            <Button variant="outline" size="sm" asChild>
+              <Link
+                href={`/admin/users?page=${currentPage + 1}${searchQuery ? `&q=${searchQuery}` : ""}`}
+              >
+                Next →
+              </Link>
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
