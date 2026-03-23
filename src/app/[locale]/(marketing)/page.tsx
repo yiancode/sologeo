@@ -6,16 +6,31 @@ import { Hero } from "@/components/landing/hero";
 import { LogoCloud } from "@/components/landing/logo-cloud";
 import { Pricing } from "@/components/landing/pricing";
 import { Testimonials } from "@/components/landing/testimonials";
+import { JsonLd } from "@/components/shared/json-ld";
 import { siteConfig } from "@/config/site.config";
 
 export const metadata: Metadata = {
   title: siteConfig.name,
   description: siteConfig.description,
+  openGraph: {
+    title: siteConfig.name,
+    description: siteConfig.description,
+    type: "website",
+    images: [{ url: "/og.png", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.name,
+    description: siteConfig.description,
+    images: ["/og.png"],
+  },
 };
 
 export default function HomePage() {
   return (
     <>
+      <JsonLd type="WebApplication" />
+      <JsonLd type="Organization" />
       <Hero />
       <LogoCloud />
       <Features />
@@ -26,3 +41,4 @@ export default function HomePage() {
     </>
   );
 }
+
