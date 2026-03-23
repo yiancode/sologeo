@@ -7,6 +7,7 @@ import { aiChat, aiMessage, aiUsageLog } from "@/db/schema/ai";
 import { deductCredits, getBalance } from "@/lib/ai/credits";
 import { getEnabledModels, getModel, getModelCredits } from "@/lib/ai/providers";
 import { auth } from "@/lib/auth";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
 
@@ -19,6 +20,15 @@ export async function POST(request: NextRequest) {
     }
 
     const userId = session.user.id;
+
+    // 1.5 Rate limit
+    const rateResult = checkRateLimit(`ai-chat:${userId}`, { maxRequests: 20, windowSeconds: 60 });
+    if (!rateResult.success) {
+      return NextResponse.json(
+        { error: "Too many requests. Please slow down." },
+        { status: 429, headers: rateLimitHeaders(rateResult, 20) }
+      );
+    }
     const body = await request.json();
     const { messages, modelId = siteConfig.ai.defaultModel, chatId } = body;
 

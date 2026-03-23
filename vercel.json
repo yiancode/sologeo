@@ -5,5 +5,16 @@
   "installCommand": "pnpm install",
   "env": {
     "NEXT_PUBLIC_APP_URL": "@app_url"
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/subscription-credits",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/expire-credits",
+      "schedule": "0 1 * * *"
+    }
+  ]
 }
+

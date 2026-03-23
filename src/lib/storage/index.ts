@@ -24,7 +24,7 @@ function getEndpoint(): string {
 /**
  * Create HMAC-SHA256 signature for AWS S3-compatible auth.
  */
-async function hmacSha256(key: ArrayBuffer, message: string): Promise<ArrayBuffer> {
+async function hmacSha256(key: BufferSource, message: string): Promise<ArrayBuffer> {
   const cryptoKey = await crypto.subtle.importKey(
     "raw",
     key,
@@ -35,7 +35,7 @@ async function hmacSha256(key: ArrayBuffer, message: string): Promise<ArrayBuffe
   return crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(message));
 }
 
-async function sha256(data: ArrayBuffer | string): Promise<string> {
+async function sha256(data: BufferSource | string): Promise<string> {
   const buffer = typeof data === "string" ? new TextEncoder().encode(data) : data;
   const hash = await crypto.subtle.digest("SHA-256", buffer);
   return Array.from(new Uint8Array(hash))
@@ -76,8 +76,8 @@ export async function uploadToR2(
   const region = "auto";
   const service = "s3";
 
-  const fileBuffer = file instanceof ArrayBuffer ? file : file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
-  const payloadHash = await sha256(fileBuffer);
+  const fileBytes = file instanceof ArrayBuffer ? new Uint8Array(file) : new Uint8Array(file);
+  const payloadHash = await sha256(fileBytes);
 
   const headers: Record<string, string> = {
     Host: `${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
@@ -127,7 +127,7 @@ export async function uploadToR2(
       ...headers,
       Authorization: authorization,
     },
-    body: fileBuffer,
+    body: fileBytes,
   });
 
   if (!res.ok) {
