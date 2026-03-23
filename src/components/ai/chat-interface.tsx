@@ -2,6 +2,7 @@
 
 import { useChat } from "ai/react";
 import { ArrowUp, Bot, User } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ interface ChatInterfaceProps {
 }
 
 export function ChatInterface({ initialBalance }: ChatInterfaceProps) {
+  const t = useTranslations("ai");
   const [selectedModel, setSelectedModel] = useState<string>(siteConfig.ai.defaultModel);
   const [balance, setBalance] = useState(initialBalance);
   const [chatId, setChatId] = useState<string | null>(null);
@@ -34,9 +36,9 @@ export function ChatInterface({ initialBalance }: ChatInterfaceProps) {
     onError: (error) => {
       const message = error.message;
       if (message.includes("Insufficient credits")) {
-        toast.error("Not enough credits. Please purchase more.");
+        toast.error(t("insufficientCredits"));
       } else {
-        toast.error("Something went wrong. Please try again.");
+        toast.error(t("somethingWentWrong"));
       }
     },
   });
@@ -49,9 +51,9 @@ export function ChatInterface({ initialBalance }: ChatInterfaceProps) {
     <div className="flex flex-col h-full">
       {/* Header */}
       <div className="flex items-center justify-between border-b px-4 py-3">
-        <h1 className="font-semibold">AI Chat</h1>
+        <h1 className="font-semibold">{t("title")}</h1>
         <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground">{balance} credits</span>
+          <span className="text-sm text-muted-foreground">{t("creditsLabel", { count: balance })}</span>
           <ModelSelector selectedModel={selectedModel} onModelChange={setSelectedModel} />
         </div>
       </div>
@@ -61,10 +63,10 @@ export function ChatInterface({ initialBalance }: ChatInterfaceProps) {
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center py-20">
             <Bot className="h-12 w-12 text-muted-foreground mb-4" />
-            <h2 className="text-xl font-semibold">How can I help you today?</h2>
+            <h2 className="text-xl font-semibold">{t("howCanIHelp")}</h2>
             <p className="text-muted-foreground mt-2">
-              Using {selectedModel} &middot; {siteConfig.ai.creditsPerMessage[selectedModel] ?? 1}{" "}
-              credit per message
+              {t("usingModel", { model: selectedModel })} &middot; {siteConfig.ai.creditsPerMessage[selectedModel] ?? 1}{" "}
+              {t("creditPerMessage")}
             </p>
           </div>
         ) : (
@@ -131,7 +133,7 @@ export function ChatInterface({ initialBalance }: ChatInterfaceProps) {
           <Input
             value={input}
             onChange={handleInputChange}
-            placeholder="Type a message..."
+            placeholder={t("placeholder")}
             disabled={isLoading}
             className="flex-1"
           />

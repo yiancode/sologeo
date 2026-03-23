@@ -1,7 +1,9 @@
+import { getTranslations } from "next-intl/server";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { siteConfig } from "@/config/site.config";
 
-export function Testimonials() {
+export async function Testimonials() {
+  const t = await getTranslations("landing");
   const { testimonials } = siteConfig.landing;
 
   return (
@@ -9,7 +11,7 @@ export function Testimonials() {
       <div className="container mx-auto max-w-6xl px-4">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-            Loved by indie developers
+            {t("testimonialsTitle")}
           </h2>
         </div>
 

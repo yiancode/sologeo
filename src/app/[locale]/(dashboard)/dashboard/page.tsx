@@ -1,5 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -15,6 +16,7 @@ import { auth } from "@/lib/auth";
 export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
+  const t = await getTranslations("dashboard");
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/sign-in");
 
@@ -38,26 +40,26 @@ export default async function DashboardPage() {
   return (
     <div className="p-6 max-w-4xl">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">Welcome back, {session.user.name}</h1>
-        <p className="text-muted-foreground mt-1">Here&apos;s your account overview</p>
+        <h1 className="text-2xl font-bold">{t("welcome", { name: session.user.name })}</h1>
+        <p className="text-muted-foreground mt-1">{t("overview")}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3 mb-8">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Credits</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">{t("credits")}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold">{creditAcc?.balance ?? 0}</p>
             <p className="text-xs text-muted-foreground mt-1">
-              {creditAcc?.lifetimeEarned ?? 0} earned lifetime
+              {t("earnedLifetime", { count: creditAcc?.lifetimeEarned ?? 0 })}
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Plan</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">{t("plan")}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold capitalize">{activeSub ? activeSub.planId : "Free"}</p>
@@ -72,23 +74,23 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Credits Used
+              {t("creditsUsed")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold">{creditAcc?.lifetimeSpent ?? 0}</p>
-            <p className="text-xs text-muted-foreground mt-1">all time</p>
+            <p className="text-xs text-muted-foreground mt-1">{t("allTime")}</p>
           </CardContent>
         </Card>
       </div>
 
       <div className="flex gap-4 mb-8">
         <Button asChild>
-          <Link href="/ai/chat">Start AI Chat</Link>
+          <Link href="/ai/chat">{t("startChat")}</Link>
         </Button>
         {!activeSub && (
           <Button variant="outline" asChild>
-            <Link href="/pricing">Upgrade to Pro</Link>
+            <Link href="/pricing">{t("upgrade")}</Link>
           </Button>
         )}
       </div>
@@ -96,7 +98,7 @@ export default async function DashboardPage() {
       {recentUsage.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Recent AI Usage</CardTitle>
+            <CardTitle className="text-base">{t("recentUsage")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">

@@ -12,8 +12,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname as useNextPathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/config/site.config";
 import { cn } from "@/lib/utils";
 
 interface SidebarProps {
@@ -21,13 +23,13 @@ interface SidebarProps {
   isAdmin: boolean;
 }
 
-const getNavItems = (isAdmin: boolean) => [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { href: "/ai/chat", label: "AI Chat", icon: MessageSquare, exact: false },
-  { href: "/ai/image", label: "AI Image", icon: ImageIcon, exact: false },
-  { href: "/settings/billing", label: "Billing", icon: CreditCard, exact: true },
-  { href: "/settings", label: "Settings", icon: Settings, exact: true },
-  ...(isAdmin ? [{ href: "/admin", label: "Admin", icon: Shield, exact: false }] : []),
+const getNavItems = (isAdmin: boolean, t: (key: string) => string) => [
+  { href: "/dashboard", label: t("dashboard"), icon: LayoutDashboard, exact: true },
+  { href: "/ai/chat", label: t("aiChat"), icon: MessageSquare, exact: false },
+  { href: "/ai/image", label: t("aiImage"), icon: ImageIcon, exact: false },
+  { href: "/settings/billing", label: t("billing"), icon: CreditCard, exact: true },
+  { href: "/settings", label: t("settings"), icon: Settings, exact: true },
+  ...(isAdmin ? [{ href: "/admin", label: t("admin"), icon: Shield, exact: false }] : []),
 ];
 
 function NavLinks({
@@ -65,18 +67,19 @@ function NavLinks({
 }
 
 export function DashboardSidebar({ userEmail, isAdmin }: SidebarProps) {
+  const t = useTranslations("sidebar");
   const rawPathname = useNextPathname();
   // Strip locale prefix: /zh/dashboard → /dashboard, /dashboard → /dashboard
   const pathname = rawPathname.replace(/^\/(zh|en)/, "") || "/";
   const [mobileOpen, setMobileOpen] = useState(false);
-  const navItems = getNavItems(isAdmin);
+  const navItems = getNavItems(isAdmin, t);
 
   return (
     <>
       {/* Mobile top bar */}
       <div className="md:hidden flex items-center justify-between border-b px-4 h-14 bg-background">
         <Link href="/" className="font-bold text-lg">
-          SoloSaaS
+          {siteConfig.name}
         </Link>
         <Button variant="ghost" size="icon" onClick={() => setMobileOpen(true)}>
           <Menu className="h-5 w-5" />
@@ -95,7 +98,7 @@ export function DashboardSidebar({ userEmail, isAdmin }: SidebarProps) {
           <aside className="absolute left-0 top-0 bottom-0 w-64 bg-background border-r flex flex-col">
             <div className="flex h-14 items-center justify-between border-b px-4">
               <Link href="/" className="font-bold text-lg" onClick={() => setMobileOpen(false)}>
-                SoloSaaS
+                {siteConfig.name}
               </Link>
               <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)}>
                 <X className="h-4 w-4" />
@@ -119,7 +122,7 @@ export function DashboardSidebar({ userEmail, isAdmin }: SidebarProps) {
       <aside className="hidden md:flex w-56 flex-col border-r bg-muted/20 flex-shrink-0">
         <div className="flex h-14 items-center border-b px-6">
           <Link href="/" className="font-bold text-lg">
-            SoloSaaS
+            {siteConfig.name}
           </Link>
         </div>
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">

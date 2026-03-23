@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function ForgotPasswordForm() {
+  const t = useTranslations("forgotPassword");
+  const tAuth = useTranslations("auth");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -23,7 +26,7 @@ export function ForgotPasswordForm() {
       if (!res.ok) throw new Error("Failed");
       setSent(true);
     } catch {
-      toast.error("Failed to send reset email. Please try again.");
+      toast.error(t("failed"));
     } finally {
       setLoading(false);
     }
@@ -32,9 +35,9 @@ export function ForgotPasswordForm() {
   if (sent) {
     return (
       <div className="rounded-lg border p-6 text-center space-y-2">
-        <p className="font-medium">Check your email</p>
+        <p className="font-medium">{t("checkEmail")}</p>
         <p className="text-sm text-muted-foreground">
-          If an account exists for {email}, you&apos;ll receive a password reset link shortly.
+          {t("checkEmailDesc", { email })}
         </p>
       </div>
     );
@@ -43,11 +46,11 @@ export function ForgotPasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">{tAuth("email")}</Label>
         <Input
           id="email"
           type="email"
-          placeholder="you@example.com"
+          placeholder={tAuth("emailPlaceholder")}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
@@ -58,7 +61,7 @@ export function ForgotPasswordForm() {
         {loading && (
           <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
         )}
-        Send Reset Link
+        {loading ? t("sending") : t("sendLink")}
       </Button>
     </form>
   );

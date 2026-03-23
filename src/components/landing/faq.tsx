@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import {
   Accordion,
   AccordionContent,
@@ -6,7 +7,8 @@ import {
 } from "@/components/ui/accordion";
 import { siteConfig } from "@/config/site.config";
 
-export function FAQ() {
+export async function FAQ() {
+  const t = await getTranslations("landing");
   const { faq } = siteConfig.landing;
 
   return (
@@ -14,7 +16,7 @@ export function FAQ() {
       <div className="container mx-auto max-w-3xl px-4">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-            Frequently asked questions
+            {t("faqTitle")}
           </h2>
         </div>
 

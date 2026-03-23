@@ -2,6 +2,7 @@
 
 import { MoreHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ interface AdminUserActionsProps {
 }
 
 export function AdminUserActions({ userId, role, banned }: AdminUserActionsProps) {
+  const t = useTranslations("admin");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -29,14 +31,14 @@ export function AdminUserActions({ userId, role, banned }: AdminUserActionsProps
     try {
       if (banned) {
         await authClient.admin.unbanUser({ userId });
-        toast.success("User unbanned");
+        toast.success(t("userUnbanned"));
       } else {
         await authClient.admin.banUser({ userId, banReason: "Admin action" });
-        toast.success("User banned");
+        toast.success(t("userBanned"));
       }
       router.refresh();
     } catch {
-      toast.error("Action failed");
+      toast.error(t("actionFailed"));
     } finally {
       setLoading(false);
     }
@@ -46,17 +48,17 @@ export function AdminUserActions({ userId, role, banned }: AdminUserActionsProps
     setLoading(true);
     try {
       await authClient.admin.setRole({ userId, role: newRole });
-      toast.success(`Role changed to ${newRole}`);
+      toast.success(t("roleChanged", { role: newRole }));
       router.refresh();
     } catch {
-      toast.error("Failed to change role");
+      toast.error(t("failedChangeRole"));
     } finally {
       setLoading(false);
     }
   };
 
   const handleGrantCredits = async () => {
-    const amount = prompt("Enter credits amount to grant:");
+    const amount = prompt(t("enterCredits"));
     if (!amount || Number.isNaN(parseInt(amount, 10))) return;
 
     setLoading(true);
@@ -68,10 +70,10 @@ export function AdminUserActions({ userId, role, banned }: AdminUserActionsProps
       });
 
       if (!res.ok) throw new Error("Failed");
-      toast.success(`Granted ${amount} credits`);
+      toast.success(t("granted", { amount }));
       router.refresh();
     } catch {
-      toast.error("Failed to grant credits");
+      toast.error(t("failedGrantCredits"));
     } finally {
       setLoading(false);
     }
@@ -85,16 +87,16 @@ export function AdminUserActions({ userId, role, banned }: AdminUserActionsProps
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => handleRoleChange("user")}>Set as User</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleRoleChange("admin")}>Set as Admin</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => handleRoleChange("user")}>{t("setAsUser")}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => handleRoleChange("admin")}>{t("setAsAdmin")}</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handleGrantCredits}>Grant Credits</DropdownMenuItem>
+        <DropdownMenuItem onClick={handleGrantCredits}>{t("grantCredits")}</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={handleBan}
           className={banned ? "text-green-600" : "text-destructive"}
         >
-          {banned ? "Unban User" : "Ban User"}
+          {banned ? t("unbanUser") : t("banUser")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

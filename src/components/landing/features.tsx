@@ -1,6 +1,8 @@
+import { getTranslations } from "next-intl/server";
 import { siteConfig } from "@/config/site.config";
 
-export function Features() {
+export async function Features() {
+  const t = await getTranslations("landing");
   const { features } = siteConfig.landing;
 
   return (
@@ -8,10 +10,10 @@ export function Features() {
       <div className="container mx-auto max-w-6xl px-4">
         <div className="text-center mb-16">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-            Everything you need to ship
+            {t("featuresTitle")}
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Stop building boilerplate. Start building your product.
+            {t("featuresSubtitle")}
           </p>
         </div>
 

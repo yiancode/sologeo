@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ export function BillingActions({
   type,
   interval = "monthly",
 }: BillingActionsProps) {
+  const t = useTranslations("billing");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -47,7 +49,7 @@ export function BillingActions({
       const { url } = await res.json();
       router.push(url);
     } catch {
-      toast.error("Failed to open billing portal");
+      toast.error(t("loading"));
     } finally {
       setLoading(false);
     }
@@ -78,7 +80,7 @@ export function BillingActions({
       const { url } = await res.json();
       router.push(url);
     } catch {
-      toast.error("Failed to start checkout");
+      toast.error(t("loading"));
     } finally {
       setLoading(false);
     }
@@ -90,7 +92,7 @@ export function BillingActions({
     if (canManage) {
       return (
         <Button variant="outline" className={className} onClick={handlePortal} disabled={loading}>
-          {loading ? "Loading..." : "Manage Subscription"}
+          {loading ? t("loading") : t("manageSubscription")}
         </Button>
       );
     }
@@ -106,7 +108,7 @@ export function BillingActions({
       onClick={handleCheckout}
       disabled={loading}
     >
-      {loading ? "Loading..." : type === "credits" ? "Purchase" : "Subscribe"}
+      {loading ? t("loading") : type === "credits" ? t("purchase") : t("subscribe")}
     </Button>
   );
 }

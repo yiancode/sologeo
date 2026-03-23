@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -19,6 +20,7 @@ interface SettingsFormProps {
 }
 
 export function SettingsForm({ user }: SettingsFormProps) {
+  const t = useTranslations("settings");
   const [name, setName] = useState(user.name);
   const [loading, setLoading] = useState(false);
 
@@ -28,12 +30,12 @@ export function SettingsForm({ user }: SettingsFormProps) {
     try {
       const result = await authClient.updateUser({ name });
       if (result.error) {
-        toast.error(result.error.message || "Failed to update name");
+        toast.error(result.error.message || t("updateFailed"));
       } else {
-        toast.success("Name updated successfully");
+        toast.success(t("nameUpdated"));
       }
     } catch {
-      toast.error("Failed to update name");
+      toast.error(t("updateFailed"));
     } finally {
       setLoading(false);
     }
@@ -53,8 +55,8 @@ export function SettingsForm({ user }: SettingsFormProps) {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Profile</CardTitle>
-          <CardDescription>Update your display name</CardDescription>
+          <CardTitle>{t("profile")}</CardTitle>
+          <CardDescription>{t("profileDesc")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-4 mb-6">
@@ -71,7 +73,7 @@ export function SettingsForm({ user }: SettingsFormProps) {
           </div>
           <form onSubmit={handleUpdateName} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Display Name</Label>
+              <Label htmlFor="name">{t("displayName")}</Label>
               <Input
                 id="name"
                 value={name}
@@ -81,7 +83,7 @@ export function SettingsForm({ user }: SettingsFormProps) {
               />
             </div>
             <Button type="submit" disabled={loading || name === user.name}>
-              {loading ? "Saving..." : "Save Changes"}
+              {loading ? t("saving") : t("saveChanges")}
             </Button>
           </form>
         </CardContent>
@@ -89,12 +91,12 @@ export function SettingsForm({ user }: SettingsFormProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Account</CardTitle>
-          <CardDescription>Manage your account session</CardDescription>
+          <CardTitle>{t("account")}</CardTitle>
+          <CardDescription>{t("accountDesc")}</CardDescription>
         </CardHeader>
         <CardContent>
           <Button variant="destructive" onClick={handleSignOut}>
-            Sign Out
+            {t("signOut")}
           </Button>
         </CardContent>
       </Card>

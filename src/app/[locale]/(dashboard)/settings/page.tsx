@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { SettingsForm } from "@/components/settings/settings-form";
@@ -7,14 +8,15 @@ import { auth } from "@/lib/auth";
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
+  const t = await getTranslations("settings");
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/sign-in");
 
   return (
     <div className="p-6 max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Settings</h1>
-        <p className="text-muted-foreground mt-1">Manage your account settings</p>
+        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <p className="text-muted-foreground mt-1">{t("subtitle")}</p>
       </div>
       <SettingsForm
         user={{
