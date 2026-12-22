@@ -1,15 +1,17 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useRouter } from "@/i18n/navigation";
 import { signUp } from "@/lib/auth/client";
 
-export function SignUpForm() {
+import { getPostSignUpDestination } from "@/lib/auth/post-sign-up";
+export function SignUpForm({ emailVerificationEnabled }: { emailVerificationEnabled: boolean }) {
+  const [checkEmail, setCheckEmail] = useState(false);
   const t = useTranslations("auth");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -30,10 +32,16 @@ export function SignUpForm() {
       });
 
       if (result.error) {
-        toast.error(result.error.message || t("signUpFailed"));
+        toast.error(t("signUpFailed"));
       } else {
+        const destination = getPostSignUpDestination(emailVerificationEnabled);
+        if (!destination) {
+          setCheckEmail(true);
+          return;
+        }
         toast.success(t("accountCreated"));
-        router.push("/verify-email");
+        router.push(destination);
+        router.refresh();
       }
     } catch {
       toast.error(t("signUpFailed"));
@@ -42,6 +50,12 @@ export function SignUpForm() {
     }
   };
 
+  if (checkEmail)
+    return (
+      <output className="block rounded-md border p-4 text-center text-sm">
+        {t("checkEmailVerify")}
+      </output>
+    );
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">

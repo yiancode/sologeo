@@ -11,14 +11,15 @@ export async function generateMetadata({
   params: Promise<{ locale: string; domain: string }>;
 }) {
   const { locale, domain } = await params;
+  const t = await getTranslations({ locale, namespace: "audit" });
   const normalized = normalizeDomain(decodeURIComponent(domain));
   const report = normalized ? await getLatestDomainReport(normalized) : null;
   if (!report || !normalized)
-    return { title: "GEO Report", robots: { index: false, follow: false } };
+    return { title: t("reportTitle"), robots: { index: false, follow: false } };
   const path = getReportPath(normalized, locale);
   return {
-    title: `${normalized} GEO Report`,
-    description: `GEO audit score ${report.latest.score}/100 for ${normalized}`,
+    title: `${normalized} ${t("reportTitle")}`,
+    description: t("reportDescription", { domain: normalized, score: report.latest.score }),
     alternates: localizedAlternates(path, locale),
     openGraph: { images: ["/og.png"] },
     twitter: { images: ["/og.png"] },
@@ -40,9 +41,7 @@ export default async function ReportPage({
   return (
     <main className="site-width py-16 space-y-8">
       <header>
-        <p className="text-sm text-muted-foreground">
-          {t("reportTitle", { defaultValue: "GEO Report" })}
-        </p>
+        <p className="text-sm text-muted-foreground">{t("reportTitle")}</p>
         <h1 className="text-4xl font-bold">{safeDomain}</h1>
         <a className="underline text-sm" href={latest.url} target="_blank" rel="noreferrer">
           {latest.url}
@@ -53,7 +52,7 @@ export default async function ReportPage({
           {latest.score}
           <span className="text-lg">/100</span>
         </div>
-        <span className="rounded border px-3 py-2">Grade {latest.grade}</span>
+        <span className="rounded border px-3 py-2">{t("grade", { grade: latest.grade })}</span>
         {report.delta !== null && (
           <span>
             {report.previousScore} → {latest.score} ({report.delta > 0 ? "+" : ""}
@@ -69,7 +68,7 @@ export default async function ReportPage({
       </p>
       <ReportActions patches={latest.patches as Record<string, unknown>} />
       <section>
-        <h2 className="text-xl font-semibold mb-3">{t("checks", { defaultValue: "Checks" })}</h2>
+        <h2 className="text-xl font-semibold mb-3">{t("checks")}</h2>
         <div className="grid gap-3 md:grid-cols-2">
           {(latest.checks as { category?: string; status?: string; message?: string }[]).map(
             (c) => (
@@ -77,7 +76,7 @@ export default async function ReportPage({
                 className="rounded border p-4"
                 key={`${c.category ?? ""}-${c.status ?? ""}-${c.message ?? ""}`}
               >
-                <b>{c.category || "Check"}</b>
+                <b>{c.category || t("check")}</b>
                 <p>{c.status}</p>
                 <p className="text-sm text-muted-foreground">{c.message}</p>
               </div>
@@ -86,7 +85,7 @@ export default async function ReportPage({
         </div>
       </section>
       <section>
-        <h2 className="text-xl font-semibold mb-3">History</h2>
+        <h2 className="text-xl font-semibold mb-3">{t("history")}</h2>
         <ul className="space-y-2">
           {history.map((h, i) => (
             <li className="rounded border p-3" key={h.id}>
@@ -98,7 +97,7 @@ export default async function ReportPage({
         </ul>
       </section>
       <Link href={`/audit?url=https://${safeDomain}`} className="underline">
-        {t("reaudit", { defaultValue: "Re-audit" })}
+        {t("reaudit")}
       </Link>
     </main>
   );

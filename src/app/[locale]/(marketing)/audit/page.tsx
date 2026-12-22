@@ -54,7 +54,7 @@ function AuditContent() {
           {data.reportUrl && (
             <div className="rounded-md border p-4">
               <Link className="font-semibold underline" href={data.reportUrl}>
-                {t("viewReport", { defaultValue: "View shareable report" })}
+                {t("viewReport")}
               </Link>
               <Button
                 className="ml-3"
@@ -69,7 +69,7 @@ function AuditContent() {
                     })
                 }
               >
-                {copied ? "Copied!" : t("copyReport", { defaultValue: "Copy report link" })}
+                {copied ? t("copied") : t("copyReport")}
               </Button>
             </div>
           )}
@@ -92,7 +92,7 @@ function AuditContent() {
                   variant="outline"
                   onClick={() => navigator.clipboard.writeText(String(v))}
                 >
-                  Copy
+                  {t("copy")}
                 </Button>
               </div>
             ))}

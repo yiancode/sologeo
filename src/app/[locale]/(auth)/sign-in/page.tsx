@@ -5,6 +5,8 @@ import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { siteConfig } from "@/config/site.config";
 
+import { getEnabledOAuthProviders } from "@/lib/auth/providers";
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Sign In",
 };
@@ -12,6 +14,7 @@ export const metadata: Metadata = {
 export default async function SignInPage() {
   const t = await getTranslations("auth");
 
+  const providers = getEnabledOAuthProviders();
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm space-y-6">
@@ -24,22 +27,23 @@ export default async function SignInPage() {
         </div>
 
         {/* OAuth Buttons */}
-        <OAuthButtons callbackURL="/dashboard" />
+        {providers.length > 0 && <OAuthButtons providers={providers} callbackURL="/dashboard" />}
 
         {/* Divider */}
         {siteConfig.auth.enabledProviders.includes("email") && (
           <>
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
+            {providers.length > 0 && (
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-background px-2 text-muted-foreground">
+                    {t("orContinueWith")}
+                  </span>
+                </div>
               </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">
-                  {t("orContinueWith")}
-                </span>
-              </div>
-            </div>
-
+            )}
             <SignInForm />
           </>
         )}

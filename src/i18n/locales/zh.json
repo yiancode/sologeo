@@ -136,7 +136,9 @@
     "wechatExpired": "二维码已过期",
     "wechatInstruction": "打开微信并扫描二维码登录",
     "wechatRefresh": "刷新二维码",
-    "wechatQrAlt": "微信登录二维码"
+    "wechatQrAlt": "微信登录二维码",
+    "createAccountIntro": "创建账户，开始使用",
+    "checkEmailVerify": "请查收邮件，点击邮件中的链接验证账户。"
   },
   "dashboard": {
     "title": "控制台",
@@ -400,7 +402,8 @@
     "checkEmail": "查看邮箱",
     "checkEmailDesc": "如果 {email} 对应的账号存在，你将收到密码重置链接。",
     "backToSignIn": "返回登录",
-    "failed": "发送重置邮件失败，请重试。"
+    "failed": "发送重置邮件失败，请重试。",
+    "unavailable": "暂时无法通过邮件重置密码，请联系支持团队。"
   },
   "resetPassword": {
     "title": "设置新密码",
@@ -597,11 +600,23 @@
     "title": "GEO 审计",
     "subtitle": "从抓取、llms.txt、结构化数据和元数据四个维度评分。",
     "placeholder": "https://example.com",
-    "run": "Run audit",
-    "score": "Score",
-    "issues": "Detected issues",
-    "patches": "Fix patches",
+    "run": "运行审计",
+    "score": "评分",
+    "issues": "发现的问题",
+    "patches": "修复补丁",
     "private": "报告默认私密，仅在你主动选择后分享。",
-    "back": "Back to audit"
+    "back": "返回审计",
+    "reportTitle": "GEO 审计报告",
+    "reportDescription": "{domain} 的 GEO 审计评分为 {score}/100",
+    "checks": "检查项",
+    "reaudit": "重新审计",
+    "viewReport": "查看可分享的报告",
+    "copyReport": "复制报告链接",
+    "grade": "等级 {grade}",
+    "check": "检查项",
+    "history": "历史记录",
+    "fixPatches": "修复补丁",
+    "copy": "复制",
+    "copied": "已复制！"
   }
 }
