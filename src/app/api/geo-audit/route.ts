@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { auditSite } from "@/lib/geo-audit";
 import { checkGeoAuditRateLimit } from "@/lib/geo-audit/rate-limit";
+import { normalizeDomain, saveGeoAuditReport } from "@/lib/geo-audit/reports";
 export async function POST(request: Request) {
   const limit = await checkGeoAuditRateLimit(request.headers);
   if (!limit.result.success)
@@ -11,7 +12,21 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const parsed = z.object({ url: z.string().url() }).parse(body);
-    return Response.json(await auditSite(parsed.url), { headers: limit.headers });
+    const result = await auditSite(parsed.url);
+    const domain = normalizeDomain(parsed.url);
+    const saved = await saveGeoAuditReport(result);
+    return Response.json(
+      {
+        ...result,
+        domain,
+        reportId: saved?.id ?? null,
+        reportUrl: domain ? `/reports/${encodeURIComponent(domain)}` : null,
+        previousScore: saved?.previousScore ?? null,
+        scoreDelta: saved?.delta ?? null,
+        persisted: Boolean(saved),
+      },
+      { headers: limit.headers }
+    );
   } catch (e) {
     return Response.json(
       { error: e instanceof Error ? e.message : "Invalid request" },

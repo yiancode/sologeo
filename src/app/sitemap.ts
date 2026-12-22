@@ -60,6 +60,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: "monthly" as const,
         priority: 0.8,
       },
+      ...["/terms", "/privacy", "/refund"].map((path) => ({
+        url: localizedUrl(path, locale),
+        lastModified: gitDate(`src/app/[locale]/(marketing)${path}/page.tsx`),
+        alternates: { languages: localizedAlternates(path, locale).languages },
+        changeFrequency: "yearly" as const,
+        priority: 0.3,
+      })),
       {
         url: localizedUrl("/pricing", locale),
         lastModified: gitDate("src/app/[locale]/(marketing)/pricing/page.tsx"),

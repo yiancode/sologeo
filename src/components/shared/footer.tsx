@@ -29,6 +29,21 @@ export async function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/terms" className="hover:text-foreground transition-colors">
+                  {t("terms")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy" className="hover:text-foreground transition-colors">
+                  {t("privacy")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/refund" className="hover:text-foreground transition-colors">
+                  {t("refund")}
+                </Link>
+              </li>
+              <li>
                 <Link href="/pricing" className="hover:text-foreground transition-colors">
                   {t("pricing")}
                 </Link>

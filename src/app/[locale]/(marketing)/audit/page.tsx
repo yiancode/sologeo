@@ -1,13 +1,22 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import type { GeoAuditResult } from "@/lib/geo-audit";
-export default function AuditPage() {
+
+function AuditContent() {
   const t = useTranslations("audit");
   const [url, setUrl] = useState("");
-  const [data, setData] = useState<GeoAuditResult>();
+  const [data, setData] = useState<GeoAuditResult & { reportUrl?: string }>();
   const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const q = searchParams.get("url");
+    if (q) setUrl(q);
+  }, [searchParams]);
   const run = async () => {
     setLoading(true);
     try {
@@ -42,6 +51,28 @@ export default function AuditPage() {
             {data.score ?? 0}
             <span className="text-lg">/100</span>
           </div>
+          {data.reportUrl && (
+            <div className="rounded-md border p-4">
+              <Link className="font-semibold underline" href={data.reportUrl}>
+                {t("viewReport", { defaultValue: "View shareable report" })}
+              </Link>
+              <Button
+                className="ml-3"
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  navigator.clipboard
+                    .writeText(`${window.location.origin}${data.reportUrl}`)
+                    .then(() => {
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 1500);
+                    })
+                }
+              >
+                {copied ? "Copied!" : t("copyReport", { defaultValue: "Copy report link" })}
+              </Button>
+            </div>
+          )}
           <h2 className="text-xl font-semibold">{t("issues")}</h2>
           <ul className="list-disc pl-6">
             {(data.issues || []).map((x, i: number) => (
@@ -69,5 +100,13 @@ export default function AuditPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function AuditPage() {
+  return (
+    <Suspense>
+      <AuditContent />
+    </Suspense>
   );
 }

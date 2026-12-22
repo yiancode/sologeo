@@ -178,7 +178,7 @@ export const siteConfig = {
     twitter: "https://x.com/yiancode",
     github: "https://github.com/yiancode/solosass-template",
     discord: undefined as string | undefined,
-    email: undefined as string | undefined,
+    email: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || undefined,
   },
 
   // Analytics (optional)
