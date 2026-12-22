@@ -6,7 +6,7 @@ SoloGEO is an MIT-licensed, clean-room SoloSaaS-derived Next.js MVP for Build in
 
 - Crawlability and AI crawler checks, `llms.txt`, JSON-LD, metadata, canonical and hreflang scoring
 - Creem is the primary Merchant of Record, with Stripe, Polar and Dodo preserved through the gateway abstraction
-- Protected SSRF-aware `POST /api/geo-audit`
+- Rate-limited, SSRF-aware public `POST /api/geo-audit`
 - MCP tools `audit_site_geo` and `generate_llms_txt`
 - English and Chinese audit UI with private-by-default report scaffold
 

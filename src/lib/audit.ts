@@ -17,6 +17,8 @@ export type AuditAction =
   | "billing.checkout_started"
   | "billing.credits_purchased"
   | "billing.subscription_synced"
+  | "billing.refund_processed"
+  | "billing.dispute_created"
   | "credits.subscription_grant"
   | "credits.coupon_redeemed"
   | "credits.referral_bonus"

@@ -1,6 +1,7 @@
 import {
   checkoutMetadata,
   normalizeMetadata,
+  PaymentConfigError,
   parseDate,
   paymentRequest,
   requirePaymentEnv,
@@ -15,6 +16,22 @@ import type {
   ProviderWebhookEvent,
   SubscriptionStatus,
 } from "./types";
+
+export function getCreemApiMode(apiKey: string): "test" | "live" {
+  return apiKey.startsWith("creem_test_") ? "test" : "live";
+}
+export function validateCreemConfig(apiKey: string, env: NodeJS.ProcessEnv = process.env): void {
+  if (!apiKey || /your_creem|placeholder/i.test(apiKey))
+    throw new PaymentConfigError("Invalid CREEM_API_KEY");
+  if (
+    env.NODE_ENV === "production" &&
+    getCreemApiMode(apiKey) === "test" &&
+    env.CREEM_ALLOW_TEST_MODE !== "true"
+  )
+    throw new PaymentConfigError(
+      "Creem test API key is being used in production. Switch to a live key or set CREEM_ALLOW_TEST_MODE=true."
+    );
+}
 
 type Reference = string | { id: string } | null | undefined;
 
@@ -36,6 +53,42 @@ interface CreemCheckout {
   customer?: Reference;
   subscription?: Reference;
   metadata?: unknown;
+}
+interface CreemRefund {
+  id: string;
+  status: string;
+  refund_amount: number;
+  refund_currency: string;
+  reason?: string | null;
+  transaction?: {
+    id: string;
+    amount_paid?: number;
+    currency?: string;
+    subscription?: Reference;
+    customer?: Reference;
+    order?: Reference;
+  };
+  subscription?: Reference & { metadata?: unknown };
+  checkout?: Reference & { metadata?: unknown };
+  order?: { id: string; amount_paid?: number; currency?: string };
+  customer?: Reference;
+}
+interface CreemDispute {
+  id: string;
+  amount: number;
+  currency: string;
+  transaction?: {
+    id: string;
+    amount_paid?: number;
+    currency?: string;
+    subscription?: Reference;
+    customer?: Reference;
+    order?: Reference;
+  };
+  subscription?: Reference & { metadata?: unknown };
+  checkout?: Reference & { metadata?: unknown };
+  order?: { id: string; amount_paid?: number; currency?: string };
+  customer?: Reference;
 }
 
 const STATUS: Record<string, SubscriptionStatus> = {
@@ -61,6 +114,7 @@ export class CreemProvider implements PaymentProvider {
 
   private request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const apiKey = requirePaymentEnv("CREEM_API_KEY");
+    validateCreemConfig(apiKey);
     const host = apiKey.startsWith("creem_test_") ? "test-api.creem.io" : "api.creem.io";
     return paymentRequest<T>(`https://${host}/v1${path}`, {
       method,
@@ -157,6 +211,41 @@ export class CreemProvider implements PaymentProvider {
         periodPaid: event.eventType === "subscription.paid",
         amountCents: sub.last_transaction?.amount_paid,
         currency: sub.last_transaction?.currency,
+      };
+    }
+
+    if (event.eventType === "refund.created" || event.eventType === "dispute.created") {
+      const obj = event.object as CreemRefund | CreemDispute;
+      const isRefund = event.eventType === "refund.created";
+      const checkoutMeta =
+        obj.checkout && typeof obj.checkout === "object" ? obj.checkout.metadata : undefined;
+      const subMeta =
+        obj.subscription && typeof obj.subscription === "object"
+          ? obj.subscription.metadata
+          : undefined;
+      const amountCents = isRefund
+        ? (obj as CreemRefund).refund_amount
+        : (obj as CreemDispute).amount;
+      const currency = isRefund
+        ? (obj as CreemRefund).refund_currency
+        : (obj as CreemDispute).currency;
+      return {
+        ...base,
+        customerId: idOf(obj.customer) ?? idOf(obj.transaction?.customer),
+        subscriptionId: idOf(obj.subscription) ?? idOf(obj.transaction?.subscription) ?? undefined,
+        metadata: normalizeMetadata(checkoutMeta ?? subMeta),
+        amountCents,
+        currency,
+        reversal: {
+          kind: isRefund ? "refund" : "dispute",
+          reversalId: obj.id,
+          paymentId: idOf(obj.checkout) ?? undefined,
+          transactionId: idOf(obj.transaction) ?? undefined,
+          amountCents,
+          totalPaidCents: obj.transaction?.amount_paid ?? obj.order?.amount_paid ?? null,
+          currency,
+          reason: isRefund ? ((obj as CreemRefund).reason ?? null) : null,
+        },
       };
     }
 

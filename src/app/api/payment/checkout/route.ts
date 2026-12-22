@@ -11,13 +11,14 @@ import {
   resolveSubscriptionPriceId,
 } from "@/lib/payment/checkout-guards";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+import { resolvePaymentAppUrl } from "@/lib/payment/http";
 
 /**
  * POST /api/payment/checkout — start a checkout and return the gateway's URL.
  * `provider` is optional; without it the router picks one from currency and locale.
  */
 export async function POST(request: NextRequest) {
+  const APP_URL = resolvePaymentAppUrl();
   try {
     const session = await auth.api.getSession({ headers: request.headers });
     if (!session) {

@@ -23,27 +23,31 @@ const publisher = {
   logo: absoluteUrl("/favicon.png"),
 };
 
-export function OrganizationJsonLd() {
+export function OrganizationJsonLd({ locale = "en" }: { locale?: string }) {
   const { github, twitter, discord } = siteConfig.social;
   return (
     <JsonLd
       data={{
         ...publisher,
-        description: siteConfig.description,
-        ...(siteConfig.social.email && { email: siteConfig.social.email }),
-        sameAs: [github, twitter, discord].filter((value): value is string => Boolean(value)),
+        description:
+          locale === "zh" ? "SoloGEO — GEO 体检、修复补丁与 MCP 工具" : siteConfig.description,
+        inLanguage: locale,
+        email: siteConfig.social.email,
+        sameAs: [github, twitter, discord].filter(Boolean),
       }}
     />
   );
 }
 
-export function SoftwareApplicationJsonLd() {
+export function SoftwareApplicationJsonLd({ locale = "en" }: { locale?: string }) {
   return (
     <JsonLd
       data={{
         "@type": "SoftwareApplication",
         name: siteConfig.name,
-        description: siteConfig.description,
+        description:
+          locale === "zh" ? "SoloGEO — GEO 体检、修复补丁与 MCP 工具" : siteConfig.description,
+        inLanguage: locale,
         url: siteConfig.url,
         image: absoluteUrl(siteConfig.ogImage),
         applicationCategory: "BusinessApplication",

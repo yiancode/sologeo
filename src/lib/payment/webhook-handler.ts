@@ -4,8 +4,10 @@ import { NextResponse } from "next/server";
 import { siteConfig } from "@/config/site.config";
 import { db } from "@/db";
 import { user } from "@/db/schema/auth";
+import { creditTransaction } from "@/db/schema/credits";
+import { subscription } from "@/db/schema/subscriptions";
 import { webhookLog } from "@/db/schema/webhooks";
-import { addCredits } from "@/lib/ai/credits";
+import { addCredits, revokeCredits } from "@/lib/ai/credits";
 import { recordAuditEvent } from "@/lib/audit";
 import { createNotification } from "@/lib/notifications";
 import { sendPurchaseSuccessEmail } from "@/mail";
@@ -13,6 +15,7 @@ import { saveCustomerId } from "./customers";
 import { PaymentConfigError } from "./http";
 import { getPaymentProvider } from "./index";
 import type { PaymentProviderName } from "./provider-names";
+import { buildReversalReferenceId, calculateReversalCredits } from "./reversal";
 import { syncSubscription, trackConversion } from "./sync-subscription";
 import type { ProviderWebhookEvent } from "./types";
 import {
@@ -83,7 +86,66 @@ async function applyEvent(
     });
     handled = result === "synced" || handled;
   }
+  if (event.reversal) {
+    handled = (await handleReversal(provider, event, event.reversal)) || handled;
+  }
   return handled;
+}
+
+async function handleReversal(
+  provider: PaymentProviderName,
+  event: ProviderWebhookEvent,
+  reversal: NonNullable<ProviderWebhookEvent["reversal"]>
+): Promise<boolean> {
+  let userId = event.metadata?.userId;
+  let grantedCredits = resolveCreditPackFromMetadata(event.metadata, siteConfig)?.credits ?? 0;
+  if ((!userId || !grantedCredits) && reversal.paymentId) {
+    const [tx] = await db
+      .select({ userId: creditTransaction.userId, amount: creditTransaction.amount })
+      .from(creditTransaction)
+      .where(
+        eq(creditTransaction.referenceId, `${provider}:checkout:${reversal.paymentId}:credits`)
+      )
+      .limit(1);
+    if (tx) {
+      userId = userId ?? tx.userId;
+      grantedCredits = grantedCredits || tx.amount;
+    }
+  }
+  let creditsRevoked = 0;
+  let alreadyProcessed = false;
+  if (userId && grantedCredits > 0) {
+    const result = await revokeCredits(
+      userId,
+      calculateReversalCredits(grantedCredits, reversal),
+      `${reversal.kind} processed`,
+      { referenceId: buildReversalReferenceId(provider, reversal), type: "refund" }
+    );
+    creditsRevoked = result.revoked;
+    alreadyProcessed = result.alreadyProcessed;
+  }
+  if (reversal.kind === "dispute" && event.subscriptionId) {
+    await db
+      .update(subscription)
+      .set({ status: "past_due", updatedAt: new Date() })
+      .where(eq(subscription.providerId, event.subscriptionId));
+  }
+  recordAuditEvent({
+    action: reversal.kind === "refund" ? "billing.refund_processed" : "billing.dispute_created",
+    actorId: userId ?? null,
+    targetType: "payment",
+    targetId: reversal.reversalId,
+    metadata: {
+      provider,
+      kind: reversal.kind,
+      reversalId: reversal.reversalId,
+      paymentId: reversal.paymentId,
+      subscriptionId: event.subscriptionId,
+      creditsRevoked,
+      alreadyProcessed,
+    },
+  });
+  return true;
 }
 
 /** Grant the credits of a one-time pack. Safe to repeat: the grant is keyed by payment. */

@@ -58,7 +58,7 @@ Other events are accepted, logged as `skipped` and otherwise ignored.
 1. If the request names a `provider`, that gateway is used when available. Otherwise the request fails; it is never silently swapped.
 2. Otherwise the first available gateway wins, in this order: `payment.byCurrency[currency]`, `payment.byLocale[locale]`, `payment.defaultProvider`, then `payment.fallbackOrder`.
 
-With the shipped config (`defaultProvider: "stripe"`, `byCurrency: { cny: "stripe" }`, `fallbackOrder: ["polar", "dodo", "creem", "stripe"]`), Stripe wins whenever it is configured, and the merchants of record take over when it is not.
+With the shipped config (`defaultProvider: "creem"`, `byCurrency: { cny: "stripe" }`, `fallbackOrder: ["creem", "stripe", "polar", "dodo"]`), Stripe wins whenever it is configured, and the merchants of record take over when it is not.
 
 The pricing and billing pages send the UI `locale` but no currency, so checkouts default to `usd`. `byCurrency` only applies when your own UI sends `"currency": "cny"`. For CNY, Stripe Checkout offers card, WeChat Pay and Alipay; for USD, card only. Enable those methods in your Stripe account before relying on them.
 

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { scoreAudit } from "./index";
 import { generatePatches } from "./patches";
+import { checkGeoAuditRateLimit, getClientIp } from "./rate-limit";
 import { assertSafeUrl } from "./ssrf";
 
 test("scores full rubric", () =>
@@ -50,4 +51,31 @@ test("GEO rubric awards 100 points and deducts each missing area", () => {
     scoreAudit({ robots: true, sitemap: true, llms: true, jsonld: true, metadata: true }).score,
     100
   );
+});
+
+test("getClientIp prefers the first forwarded address and rejects unsafe values", () => {
+  assert.equal(
+    getClientIp(new Headers({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" })),
+    "203.0.113.7"
+  );
+  assert.equal(getClientIp(new Headers({ "x-real-ip": "2001:db8::1" })), "2001:db8::1");
+  assert.equal(getClientIp(new Headers({ "x-forwarded-for": "evil.example" })), "unknown");
+});
+
+test("geo audit rate limit rejects the 21st request with Retry-After", async () => {
+  const headers = new Headers({ "x-forwarded-for": "198.51.100.42" });
+  let last: Awaited<ReturnType<typeof checkGeoAuditRateLimit>> | undefined;
+  for (let i = 0; i < 21; i++) last = await checkGeoAuditRateLimit(headers);
+  assert.equal(last?.result.success, false);
+  assert.ok(Number(last?.headers["Retry-After"]) >= 1);
+  assert.equal(last?.headers["X-RateLimit-Limit"], "20");
+});
+
+test("generatePatches uses canonical English paths and localized Chinese paths", () => {
+  const p = generatePatches("https://example.com/");
+  assert.match(p.llms, /\[Home\]\(https:\/\/example\.com\)/);
+  assert.match(p.llms, /\[Audit\]\(https:\/\/example\.com\/audit\)/);
+  assert.match(p.llms, /https:\/\/example\.com\/zh/);
+  assert.match(p.llms, /https:\/\/example\.com\/zh\/audit/);
+  assert.doesNotMatch(p.llms, /example\.com\/en/);
 });
