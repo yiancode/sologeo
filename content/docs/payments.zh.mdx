@@ -58,7 +58,7 @@ Pro 商品请创建为周期性订阅（月付和年付），积分包创建为�
 1. 如果请求指定了 `provider`，该网关可用时就使用它，否则请求失败，绝不会悄悄换成别的网关。
 2. 否则按以下顺序选择第一个可用的网关：`payment.byCurrency[currency]`、`payment.byLocale[locale]`、`payment.defaultProvider`，最后是 `payment.fallbackOrder`。
 
-按默认配置（`defaultProvider: "stripe"`、`byCurrency: { cny: "stripe" }`、`fallbackOrder: ["polar", "dodo", "creem", "stripe"]`），只要配置了 Stripe 就会选 Stripe；没有配置时由 MoR 网关接手。
+按默认配置（`defaultProvider: "creem"`、`byCurrency: { cny: "stripe" }`、`fallbackOrder: ["creem", "stripe", "polar", "dodo"]`），只要配置了 Stripe 就会选 Stripe；没有配置时由 MoR 网关接手。
 
 定价页和账单页会发送界面语言 `locale`，但不发送币种，所以结账默认使用 `usd`。只有你自己的界面发送 `"currency": "cny"` 时 `byCurrency` 才会生效。人民币结账时 Stripe Checkout 提供银行卡、微信支付和支付宝；美元结账只提供银行卡。依赖这些方式之前，请先在 Stripe 账户中启用它们。
 

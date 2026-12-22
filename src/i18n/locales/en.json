@@ -27,7 +27,8 @@
     "admin": "Admin",
     "language": "切换到中文",
     "theme": "Switch theme",
-    "menu": "Toggle navigation"
+    "menu": "Toggle navigation",
+    "audit": "GEO Audit"
   },
   "landing": {
     "heroTitle": "Launch your",
@@ -590,5 +591,16 @@
     "faq": "Questions",
     "cta": "Get started",
     "readDocs": "Read the docs"
+  },
+  "audit": {
+    "title": "GEO Audit",
+    "subtitle": "Score your site across crawlability, llms.txt, structured data, and metadata.",
+    "placeholder": "https://example.com",
+    "run": "Run audit",
+    "score": "Score",
+    "issues": "Detected issues",
+    "patches": "Fix patches",
+    "private": "Reports are private by default. Share only when you opt in.",
+    "back": "Back to audit"
   }
 }

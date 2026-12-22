@@ -1,5 +1,5 @@
 /**
- * SoloSaaS - Global Site Configuration
+ * SoloGEO - Global Site Configuration
  *
  * Modify this file to customize all content and features of your product.
  * No need to touch other files for basic customization.
@@ -12,15 +12,15 @@ const NEW_USER_CREDITS = 100;
 
 export const siteConfig = {
   // Basic info
-  name: "SoloSaaS",
-  description: "An AI SaaS template for indie developers. Ship fast, ship smart.",
-  url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  name: "SoloGEO",
+  description: "GEO Audit + Fix Patches + MCP",
+  url: process.env.NEXT_PUBLIC_APP_URL || "https://geo.ai80.vip",
   ogImage: "/og.png",
 
   // Ordering and destinations live here. Display copy lives in each locale's landing namespace.
   landing: {
     hero: {
-      ctaPrimary: { href: "/sign-up" },
+      ctaPrimary: { href: "/audit" },
       ctaSecondary: { href: "https://github.com/yiancode/solosass-template" },
       demo: "/landing/solosaas-demo-1080p.mp4",
     },
@@ -44,12 +44,12 @@ export const siteConfig = {
 
   // Payment routing (see src/lib/payment/router.ts)
   payment: {
-    defaultProvider: "stripe",
+    defaultProvider: "creem",
     // Only Stripe offers WeChat Pay and Alipay here
     byCurrency: { cny: "stripe" },
     byLocale: {},
     // Merchants of record first: they handle VAT and sales tax for global sales
-    fallbackOrder: ["polar", "dodo", "creem", "stripe"],
+    fallbackOrder: ["creem", "stripe", "polar", "dodo"],
   } satisfies PaymentRoutingConfig as PaymentRoutingConfig,
 
   // Pricing plans
@@ -175,10 +175,10 @@ export const siteConfig = {
 
   // Social links
   social: {
-    twitter: "https://twitter.com/solosass",
+    twitter: "https://x.com/yiancode",
     github: "https://github.com/yiancode/solosass-template",
-    discord: "https://discord.gg/solosass",
-    email: "hello@solosass.com",
+    discord: undefined as string | undefined,
+    email: undefined as string | undefined,
   },
 
   // Analytics (optional)

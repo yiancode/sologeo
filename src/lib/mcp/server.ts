@@ -57,6 +57,29 @@ export const mcpServer: McpServer<McpContext> = {
 
   tools: [
     defineTool({
+      name: "audit_site_geo",
+      title: "Audit site GEO",
+      description: "Run a rule-based 100-point GEO audit. No credits used.",
+      input: z.strictObject({ url: z.string().url() }),
+      annotations: READ_ONLY,
+      run: async ({ url }) => {
+        const { auditSite } = await import("@/lib/geo-audit");
+        return auditSite(url);
+      },
+    }),
+    defineTool({
+      name: "generate_llms_txt",
+      title: "Generate llms.txt",
+      description: "Generate bilingual llms.txt starter content.",
+      input: z.strictObject({ url: z.string().url().optional() }),
+      annotations: READ_ONLY,
+      run: async ({ url }) => {
+        const { generatePatches } = await import("@/lib/geo-audit/patches");
+        const p = generatePatches(url);
+        return { llms: p.llms, llms_full: p.llmsFull };
+      },
+    }),
+    defineTool({
       name: "get_account_credits",
       title: "Get account credits",
       description: "Get the current credit balance of the authenticated user.",

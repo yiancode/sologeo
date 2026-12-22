@@ -27,7 +27,8 @@
     "admin": "管理后台",
     "language": "Switch to English",
     "theme": "切换明暗主题",
-    "menu": "展开或收起导航"
+    "menu": "展开或收起导航",
+    "audit": "GEO Audit"
   },
   "landing": {
     "heroTitle": "更快上线",
@@ -590,5 +591,16 @@
     "faq": "常见问题",
     "cta": "开始使用",
     "readDocs": "阅读文档"
+  },
+  "audit": {
+    "title": "GEO 审计",
+    "subtitle": "从抓取、llms.txt、结构化数据和元数据四个维度评分。",
+    "placeholder": "https://example.com",
+    "run": "Run audit",
+    "score": "Score",
+    "issues": "Detected issues",
+    "patches": "Fix patches",
+    "private": "报告默认私密，仅在你主动选择后分享。",
+    "back": "Back to audit"
   }
 }
