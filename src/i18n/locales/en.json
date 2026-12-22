@@ -136,7 +136,9 @@
     "wechatExpired": "QR code expired",
     "wechatInstruction": "Open WeChat and scan the QR code to sign in",
     "wechatRefresh": "Refresh QR Code",
-    "wechatQrAlt": "WeChat login QR code"
+    "wechatQrAlt": "WeChat login QR code",
+    "createAccountIntro": "Create your account to get started",
+    "checkEmailVerify": "Check your email and follow the link to verify your account."
   },
   "dashboard": {
     "title": "Dashboard",
@@ -400,7 +402,8 @@
     "checkEmail": "Check your email",
     "checkEmailDesc": "If an account exists for {email}, you'll receive a password reset link shortly.",
     "backToSignIn": "Back to sign in",
-    "failed": "Failed to send reset email. Please try again."
+    "failed": "Failed to send reset email. Please try again.",
+    "unavailable": "Password reset by email is unavailable. Please contact support."
   },
   "resetPassword": {
     "title": "Set new password",
@@ -602,6 +605,18 @@
     "issues": "Detected issues",
     "patches": "Fix patches",
     "private": "Reports are private by default. Share only when you opt in.",
-    "back": "Back to audit"
+    "back": "Back to audit",
+    "reportTitle": "GEO Report",
+    "reportDescription": "GEO audit score {score}/100 for {domain}",
+    "checks": "Checks",
+    "reaudit": "Re-audit",
+    "viewReport": "View shareable report",
+    "copyReport": "Copy report link",
+    "grade": "Grade {grade}",
+    "check": "Check",
+    "history": "History",
+    "fixPatches": "Fix patches",
+    "copy": "Copy",
+    "copied": "Copied!"
   }
 }

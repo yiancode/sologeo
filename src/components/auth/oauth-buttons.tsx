@@ -4,17 +4,16 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { siteConfig } from "@/config/site.config";
 import { signIn } from "@/lib/auth/client";
 
 interface OAuthButtonsProps {
+  providers: ("github" | "google" | "linuxdo")[];
   callbackURL?: string;
 }
 
-export function OAuthButtons({ callbackURL = "/dashboard" }: OAuthButtonsProps) {
+export function OAuthButtons({ providers, callbackURL = "/dashboard" }: OAuthButtonsProps) {
   const t = useTranslations("auth");
   const [loading, setLoading] = useState<string | null>(null);
-  const providers = siteConfig.auth.enabledProviders;
 
   const handleOAuth = async (provider: "github" | "google") => {
     setLoading(provider);
