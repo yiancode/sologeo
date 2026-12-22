@@ -30,16 +30,16 @@ export const useCases: UseCase[] = [
     published: true,
     content: {
       en: {
-        title: "Build an AI chatbot SaaS",
+        title: "Build a GEO audit SaaS",
         description:
-          "Launch a paid AI chatbot with streaming answers, saved conversations, several model providers and token-based billing already working.",
+          "Launch a paid GEO audit product with structured checks, fix patches, shareable reports and credit billing already working.",
         intro:
-          "A chatbot demo takes an afternoon. Charging for one takes much longer: you need accounts, history, usage limits and billing that tracks what each answer costs you. This template starts with those parts done.",
+          "A GEO audit product needs accounts, reports, usage limits and billing. SoloGEO provides those foundations.",
         benefits: [
           {
-            title: "Switch models without rewriting",
+            title: "Turn audit checks into actionable patches",
             description:
-              "OpenAI, Anthropic, Google, DeepSeek, Groq and OpenRouter share one registry. Adding a model is one entry with its price.",
+              "SoloGEO audits the web signals that influence AI-search visibility and returns actionable fix patches.",
           },
           {
             title: "Never sell below cost",
@@ -53,7 +53,7 @@ export const useCases: UseCase[] = [
         ],
         steps: [
           "Clone the repository and add a database URL and one AI provider key.",
-          "Choose your models and system prompt in site.config.ts.",
+          "Configure audit settings in site.config.ts.",
           "Connect a payment gateway and set your credit packs.",
           "Deploy to Vercel, Docker or Cloudflare Workers.",
         ],
@@ -71,16 +71,14 @@ export const useCases: UseCase[] = [
         ],
       },
       zh: {
-        title: "搭建 AI 聊天机器人 SaaS",
-        description:
-          "快速上线可收费的 AI 聊天机器人：流式回答、会话保存、多模型供应商和按 Token 计费均已就绪。",
+        title: "搭建 GEO 体检 SaaS",
+        description: "快速上线 GEO 体检产品：审计、修复补丁、报告与 MCP 工具均已就绪。",
         intro:
-          "做一个聊天机器人演示只需要一个下午，但要收费就复杂得多：账号、历史记录、用量限制，以及能跟踪每次回答成本的计费。这个模板已经把这些部分做好了。",
+          "做一个 GEO 体检产品需要处理账号、报告、用量限制与计费。SoloGEO 已经把这些部分做好了。",
         benefits: [
           {
-            title: "切换模型无需重写",
-            description:
-              "OpenAI、Anthropic、Google、DeepSeek、Groq 和 OpenRouter 共用一个注册表，新增模型只需添加一条带价格的记录。",
+            title: "将体检结果转为可执行补丁",
+            description: "SoloGEO 集中检查开放 Web 标准，并为问题生成可执行的修复补丁。",
           },
           {
             title: "不会亏本销售",
@@ -94,7 +92,7 @@ export const useCases: UseCase[] = [
         ],
         steps: [
           "克隆仓库，填写数据库地址和一个 AI 供应商密钥。",
-          "在 site.config.ts 中选择模型并设置系统提示词。",
+          "在 site.config.ts 中配置体检设置。",
           "接入支付渠道并设置积分包。",
           "部署到 Vercel、Docker 或 Cloudflare Workers。",
         ],
@@ -140,7 +138,7 @@ export const useCases: UseCase[] = [
           },
         ],
         steps: [
-          "Add your OpenAI key and pick the image model and quality in site.config.ts.",
+          "Configure your site and audit settings in site.config.ts.",
           "Set the credits per image so they cover your provider cost.",
           "Create the credit pack products at your payment gateway.",
           "Connect Cloudflare R2 if you want to store the results.",
@@ -178,7 +176,7 @@ export const useCases: UseCase[] = [
           },
         ],
         steps: [
-          "填写 OpenAI 密钥，在 site.config.ts 中选择图片模型和质量。",
+          "在 site.config.ts 中配置网站和体检设置。",
           "设置每张图片的积分价格，确保能覆盖供应商成本。",
           "在支付渠道创建积分包商品。",
           "如需保存结果，接入 Cloudflare R2。",
@@ -204,7 +202,7 @@ export const useCases: UseCase[] = [
       en: {
         title: "Offer your SaaS as an MCP server",
         description:
-          "Let Claude, ChatGPT and other AI agents use your product through a built-in, authenticated Model Context Protocol server.",
+          "Let compatible AI agents use your product through a built-in, authenticated Model Context Protocol server.",
         intro:
           "More and more software is operated by AI agents on behalf of their users. A Model Context Protocol server lets those agents call your product directly, with the customer's own account and credits.",
         benefits: [
@@ -233,7 +231,7 @@ export const useCases: UseCase[] = [
           {
             question: "Which tools are included?",
             answer:
-              "Reading the credit balance, listing models, generating completions and listing workspaces.",
+              "Reading the credit balance, running GEO checks and applying patches and listing workspaces.",
           },
           {
             question: "Does it need a long-running server?",
@@ -245,7 +243,7 @@ export const useCases: UseCase[] = [
       zh: {
         title: "把你的 SaaS 变成 MCP 服务器",
         description:
-          "通过内置的、带身份验证的 Model Context Protocol 服务器，让 Claude、ChatGPT 等 AI 智能体直接使用你的产品。",
+          "通过内置的、带身份验证的 Model Context Protocol 服务器，让 兼容的 AI 智能体直接使用你的产品。",
         intro:
           "越来越多的软件由 AI 智能体代替用户操作。Model Context Protocol 服务器让这些智能体可以直接调用你的产品，并使用客户自己的账号和积分。",
         benefits: [
@@ -271,7 +269,7 @@ export const useCases: UseCase[] = [
         faq: [
           {
             question: "内置了哪些工具？",
-            answer: "查询积分余额、列出模型、生成文本以及列出工作区。",
+            answer: "查询积分余额、运行 GEO 检查并应用补丁以及列出工作区。",
           },
           {
             question: "需要常驻服务器吗？",

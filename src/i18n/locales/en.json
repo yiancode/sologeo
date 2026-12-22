@@ -32,20 +32,20 @@
   },
   "landing": {
     "heroTitle": "Launch your",
-    "heroSubtitle": "An open-source Next.js starter with authentication, payments, and usage-based AI billing built in.",
+    "heroSubtitle": "GEO audits, fix patches and MCP tools for AI-search visibility.",
     "heroBadge": "Open source on GitHub",
     "heroCta": "Get started free",
     "heroCtaSecondary": "View on GitHub",
-    "featuresTitle": "Inside the starter kit",
-    "featuresSubtitle": "Stop building boilerplate. Start building your product.",
+    "featuresTitle": "Make your site easier for AI search to understand",
+    "featuresSubtitle": "Audit the signals that shape discoverability and fix the gaps.",
     "testimonialsTitle": "Loved by indie developers",
     "faqTitle": "Common questions",
     "ctaTitle": "Try {name} in action",
-    "ctaSubtitle": "Sign up for {count} free AI credits, or take the source code to your own server.",
+    "ctaSubtitle": "Start with {count} GEO audit credits and improve your site visibility.",
     "ctaPrimary": "Get Started Free",
     "ctaSecondary": "View on GitHub",
-    "logoCloudTitle": "Built with",
-    "heroLine": "AI SaaS <accent>faster.</accent>",
+    "logoCloudTitle": "Built on open web standards",
+    "heroLine": "AI-search visibility <accent>made actionable.</accent>",
     "demo": "Watch demo",
     "demoTitle": "{name} product demo · 48s",
     "docs": "Explore the docs",
@@ -59,16 +59,16 @@
         "description": "Sell subscriptions and credit packs through Stripe, Creem, Polar or Dodo Payments."
       },
       "models": {
-        "title": "AI models",
-        "description": "Connect OpenAI, Anthropic, Google and more through a single model registry."
+        "title": "GEO audit engine",
+        "description": "Check robots.txt, llms.txt, sitemaps, canonicals, hreflang, JSON-LD and Open Graph in one audit."
       },
       "credits": {
-        "title": "Usage-based billing",
-        "description": "Reserve credits before a request and settle the balance using actual token counts."
+        "title": "GEO audit credits",
+        "description": "Use credits for structured audits, prioritized findings and shareable reports."
       },
       "mcp": {
-        "title": "MCP server",
-        "description": "Let AI agents check a balance, list models and run completions with an API key."
+        "title": "MCP tools",
+        "description": "Give compatible AI agents secure tools to inspect GEO signals and apply fix patches."
       },
       "teams": {
         "title": "Team workspaces",
@@ -82,8 +82,8 @@
         "answer": "Yes. The MIT license allows commercial use. Keep the copyright and license notice when you distribute the code. You pay for the hosting, payment and AI services you choose."
       },
       "models": {
-        "question": "Which AI providers can I use?",
-        "answer": "The starter supports OpenAI, Anthropic, Google, DeepSeek, Groq and OpenRouter. You can also set a custom base URL for OpenAI-compatible APIs."
+        "question": "What does SoloGEO check?",
+        "answer": "SoloGEO checks robots.txt, llms.txt, sitemap.xml, canonical URLs, hreflang, JSON-LD and Open Graph, then provides fix patches and shareable reports."
       },
       "payments": {
         "question": "Can I accept payments in Chinese yuan?",
@@ -94,8 +94,8 @@
         "answer": "Use Vercel or run the included Docker image on your own server. The deployment guide covers PostgreSQL, environment variables, webhooks and scheduled tasks."
       }
     },
-    "footerDescription": "An open-source Next.js starter for independent AI developers.",
-    "metaTitle": "Open-source AI SaaS starter for Next.js"
+    "footerDescription": "GEO Audit, Fix Patches & MCP for AI-search visibility.",
+    "metaTitle": "GEO Audit, Fix Patches & MCP for AI-search visibility."
   },
   "auth": {
     "signIn": "Sign In",
@@ -235,13 +235,13 @@
     "noSubscription": "No subscription required",
     "billedMonthly": "Billed monthly",
     "billedYearly": "{amount} billed annually",
-    "creditsPerMonth": "{count} AI credits per month",
-    "signupCredits": "{count} AI credits at sign-up",
+    "creditsPerMonth": "{count} GEO audit credits per month",
+    "signupCredits": "{count} GEO audit credits at sign-up",
     "features": {
-      "basicModels": "Basic models",
+      "basicModels": "Standard GEO audits & core checks",
       "communitySupport": "Community support",
       "oneProject": "One project",
-      "allModels": "All AI models",
+      "allModels": "Full GEO audits, fix patches & MCP",
       "prioritySupport": "Priority support",
       "unlimitedProjects": "Unlimited projects",
       "apiAccess": "API access"
@@ -429,6 +429,7 @@
     "docs": "Docs",
     "blog": "Blog",
     "privacy": "Privacy Policy",
+    "refund": "Refund Policy",
     "terms": "Terms of Service",
     "contact": "Contact",
     "allRightsReserved": "All rights reserved.",
