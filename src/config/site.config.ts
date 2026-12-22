@@ -35,10 +35,11 @@ export const siteConfig = {
     faq: ["license", "models", "payments", "deployment"],
     logoCloud: [
       { name: "Next.js", logo: "/logos/nextjs.svg" },
-      { name: "OpenAI", logo: "/logos/openai.svg" },
-      { name: "Stripe", logo: "/logos/stripe.svg" },
-      { name: "Vercel", logo: "/logos/vercel.svg" },
-      { name: "Anthropic", logo: "/logos/anthropic.svg" },
+      { name: "PostgreSQL", logo: "/logos/postgresql.svg" },
+      { name: "Creem", logo: "/logos/creem.svg" },
+      { name: "Schema.org", logo: "/logos/schema-org.svg" },
+      { name: "llms.txt", logo: "/logos/llms-txt.svg" },
+      { name: "MCP", logo: "/logos/mcp.svg" },
     ],
   },
 
