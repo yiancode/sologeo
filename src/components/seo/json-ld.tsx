@@ -30,8 +30,8 @@ export function OrganizationJsonLd() {
       data={{
         ...publisher,
         description: siteConfig.description,
-        email: siteConfig.social.email,
-        sameAs: [github, twitter, discord].filter(Boolean),
+        ...(siteConfig.social.email && { email: siteConfig.social.email }),
+        sameAs: [github, twitter, discord].filter((value): value is string => Boolean(value)),
       }}
     />
   );

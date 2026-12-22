@@ -85,7 +85,7 @@ test("legacy: initialize handshake and version negotiation", async () => {
   assert.equal(json.id, 0);
   assert.equal(json.result.protocolVersion, "2025-06-18");
   assert.deepEqual(json.result.capabilities, { tools: {}, resources: {} });
-  assert.equal(json.result.serverInfo.name, "solosaas");
+  assert.equal(json.result.serverInfo.name, "sologeo");
   assert.equal(headers.get("mcp-session-id"), null);
   assert.equal((await init("1999-01-01")).json.result.protocolVersion, "2025-11-25");
 
@@ -98,9 +98,16 @@ test("tools/list exposes definitions without implementation details", async () =
   const { json } = await legacy("tools/list");
   assert.deepEqual(
     json.result.tools.map((tool: { name: string }) => tool.name),
-    ["get_account_credits", "list_ai_models", "generate_completion", "list_organizations"]
+    [
+      "audit_site_geo",
+      "generate_llms_txt",
+      "get_account_credits",
+      "list_ai_models",
+      "generate_completion",
+      "list_organizations",
+    ]
   );
-  const completion = json.result.tools[2];
+  const completion = json.result.tools[4];
   assert.equal(completion.inputSchema.type, "object");
   assert.deepEqual(completion.inputSchema.required, ["prompt"]);
   assert.equal("resultType" in json.result, false);
@@ -140,7 +147,7 @@ test("modern: discover, result type and cache hints", async () => {
   assert.equal(discover.status, 200);
   assert.equal(discover.json.result.resultType, "complete");
   assert.ok(discover.json.result.supportedVersions.includes(MODERN_VERSION));
-  assert.equal(discover.json.result._meta["io.modelcontextprotocol/serverInfo"].name, "solosaas");
+  assert.equal(discover.json.result._meta["io.modelcontextprotocol/serverInfo"].name, "sologeo");
   const list = await modern("tools/list");
   assert.equal(list.json.result.cacheScope, "public");
   const read = await modern("resources/read", { uri: "solosaas://models" });

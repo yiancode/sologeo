@@ -35,6 +35,7 @@ export function Header() {
     { href: pathname === "/" ? "/#pricing" : "/pricing", label: t("pricing") },
     { href: "/blog", label: t("blog") },
     { href: "/docs", label: t("docs") },
+    { href: "/audit", label: t("audit") },
   ];
 
   return (
