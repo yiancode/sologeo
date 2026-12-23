@@ -40,7 +40,7 @@
   color: var(--ink);
 }
 
-.dark .site-brand img { filter: brightness(1.55); }
+.site-brand img { border-radius: 7px; }
 
 .site-header {
   position: sticky;

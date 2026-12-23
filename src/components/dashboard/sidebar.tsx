@@ -15,6 +15,7 @@ import {
   Webhook,
   X,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname as useNextPathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -106,7 +107,8 @@ export function DashboardSidebar({
     <>
       {/* Mobile top bar */}
       <div className="md:hidden flex items-center justify-between border-b px-4 h-14 bg-background">
-        <Link href="/" className="font-bold text-lg">
+        <Link href="/" className="flex items-center gap-2 font-bold text-lg">
+          <Image src="/logo.png" width={26} height={26} alt="" className="rounded-md" />
           {siteConfig.name}
         </Link>
         <div className="flex items-center gap-1">
@@ -128,7 +130,12 @@ export function DashboardSidebar({
           />
           <aside className="absolute left-0 top-0 bottom-0 w-64 bg-background border-r flex flex-col">
             <div className="flex h-14 items-center justify-between border-b px-4">
-              <Link href="/" className="font-bold text-lg" onClick={() => setMobileOpen(false)}>
+              <Link
+                href="/"
+                className="flex items-center gap-2 font-bold text-lg"
+                onClick={() => setMobileOpen(false)}
+              >
+                <Image src="/logo.png" width={26} height={26} alt="" className="rounded-md" />
                 {siteConfig.name}
               </Link>
               <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)}>
@@ -155,7 +162,8 @@ export function DashboardSidebar({
       {/* Desktop sidebar */}
       <aside className="hidden md:flex w-56 flex-col border-r bg-muted/20 flex-shrink-0">
         <div className="flex h-14 items-center justify-between border-b px-4">
-          <Link href="/" className="font-bold text-lg">
+          <Link href="/" className="flex items-center gap-2 font-bold text-lg">
+            <Image src="/logo.png" width={26} height={26} alt="" className="rounded-md" />
             {siteConfig.name}
           </Link>
           <NotificationBell />

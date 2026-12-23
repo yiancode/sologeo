@@ -20,7 +20,7 @@ const publisher = {
   "@type": "Organization",
   name: siteConfig.name,
   url: siteConfig.url,
-  logo: absoluteUrl("/favicon.png"),
+  logo: absoluteUrl("/logo.png"),
 };
 
 export function OrganizationJsonLd({ locale = "en" }: { locale?: string }) {

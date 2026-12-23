@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
@@ -20,7 +21,11 @@ export default async function SignInPage() {
       <div className="w-full max-w-sm space-y-6">
         {/* Logo */}
         <div className="text-center">
-          <Link href="/" className="inline-block text-2xl font-bold tracking-tight">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-2xl font-bold tracking-tight"
+          >
+            <Image src="/logo.png" width={36} height={36} alt="" className="rounded-lg" />
             {siteConfig.name}
           </Link>
           <p className="mt-2 text-sm text-muted-foreground">{t("signInContinue")}</p>
