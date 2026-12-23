@@ -1,4 +1,3 @@
-import { getPublishedUseCases } from "@/config/pseo.config";
 import { siteConfig } from "@/config/site.config";
 import en from "@/i18n/locales/en.json";
 import { routing } from "@/i18n/routing";
@@ -36,16 +35,6 @@ export function buildLlmsTxt(): string {
     "",
     ...getDocsByLocale(locale).map((doc) =>
       link(doc.title, `/docs/${doc.slugAsParams}`, doc.description)
-    ),
-    "",
-    "## Use cases",
-    "",
-    ...getPublishedUseCases().map((useCase) =>
-      link(
-        useCase.content[locale].title,
-        `/use-cases/${useCase.slug}`,
-        useCase.content[locale].description
-      )
     ),
     "",
     "## Pricing",
@@ -104,17 +93,6 @@ export function buildLlmsFullTxt(): string {
       return [`### ${item.question}`, "", item.answer, ""];
     }),
     ...getDocsByLocale(locale).map((doc) => page(doc.title, `/docs/${doc.slugAsParams}`, doc.raw)),
-    ...getPublishedUseCases().map((useCase) => {
-      const content = useCase.content[locale];
-      const body = [
-        content.intro,
-        "",
-        ...content.benefits.map((item) => `- ${item.title}: ${item.description}`),
-        "",
-        ...content.faq.flatMap((item) => [`### ${item.question}`, "", item.answer, ""]),
-      ].join("\n");
-      return page(content.title, `/use-cases/${useCase.slug}`, body);
-    }),
     ...getPostsByLocale(locale).map((post) =>
       page(post.title, `/blog/${post.slugAsParams}`, post.raw)
     ),

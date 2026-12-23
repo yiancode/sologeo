@@ -1,0 +1,19 @@
+---
+title: "Why a perfect crawlability score can hide a blocked bot"
+description: "Review crawler permissions separately from the 30-point check."
+published: true
+date: 2026-12-20
+category: "GEO"
+tags: ["GEO", "robots"]
+author: "SoloGEO"
+---
+
+A robots.txt file can mention GPTBot in a group that disallows every path. Add a sitemap declaration and it can still earn 15 points. A sitemap containing a single location can earn the other 15.
+
+## Before you publish
+
+1. Pick a page you want discovered and a path you want excluded.
+2. Review the rules for GPTBot, ClaudeBot and PerplexityBot against both paths. The [generated patch](/docs/fix-patches) starts with broad access.
+3. Open the sitemap and verify the intended page appears there. Follow its URL and check the returned content.
+
+Keep your access decisions even if the score stays flat. A change from allowing to blocking one crawler can leave every [scoring signal](/docs/seo) intact.

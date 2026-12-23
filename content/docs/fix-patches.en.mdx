@@ -1,0 +1,19 @@
+---
+title: "Apply the suggested patches"
+description: "Adapt the five snippets to your domain and publishing setup."
+published: true
+section: "User guide"
+order: 4
+---
+
+## Files at the site root
+
+- **robots.txt** allows all paths by default, including for GPTBot, ClaudeBot and PerplexityBot. Merge only the rules you intend to publish. Preserve restrictions and check the sitemap address. Supply your own sitemap XML.
+- **llms.txt** uses SoloGEO copy and sample links. Replace the product name, summary and paths with your own. Use the homepage as the base URL.
+- **llms-full.txt** can hold longer explanations in each language. Publish it alongside the short index. Only the short file earns points.
+
+## Page source
+
+Edit the software and organization details in **JSON-LD**. Remove the empty FAQ entry unless you have real questions and answers. Embed the JSON inside `<script type="application/ld+json">` and close the tag.
+
+Merge **Next.js metadata** alternates into your existing metadata. Check the canonical URL and language versions (hreflang), including x-default. Set title and description separately. Publish and [retest](/audit).

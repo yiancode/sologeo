@@ -1,15 +1,37 @@
 # SoloGEO
 
-SoloGEO is an MIT-licensed, clean-room SoloSaaS-derived Next.js MVP for Build in Public Day 1 at [geo.ai80.vip](https://geo.ai80.vip). It audits sites for Generative Engine Optimization with a deterministic 100-point rubric and copy-ready fixes.
+[中文](README.zh-CN.md) · [Website](https://geo.ai80.vip) · [Source](https://github.com/yiancode/sologeo) · [Docs](https://geo.ai80.vip/docs)
 
-## MVP
+SoloGEO checks how a public page describes itself to crawlers and AI assistants. Run a [free audit](https://geo.ai80.vip/audit), review the issues, apply selected patches and check the same URL after deployment.
 
-- Crawlability and AI crawler checks, `llms.txt`, JSON-LD, metadata, canonical and hreflang scoring
-- Creem is the primary Merchant of Record, with Stripe, Polar and Dodo preserved through the gateway abstraction
-- Rate-limited, SSRF-aware public `POST /api/geo-audit`
-- MCP tools `audit_site_geo` and `generate_llms_txt`
-- English and Chinese audit UI with private-by-default report scaffold
+## What the score measures
 
-Copy `.env.example` to `.env.local` and provide your own credentials. Run `pnpm dev`.
+| Signal | Points |
+| --- | ---: |
+| robots.txt with a sitemap declaration and GPTBot, Googlebot or Bingbot | 15 |
+| sitemap.xml containing `<loc>` | 15 |
+| llms.txt longer than 20 characters | 25 |
+| At least one parseable JSON-LD script | 20 |
+| Page title and meta description together | 25 |
 
-Origin attribution remains with the MIT-licensed SoloSaaS project.
+The checks are deterministic. They cannot predict citations. [Patch examples](https://geo.ai80.vip/docs/fix-patches) cover robots.txt, llms.txt, llms-full.txt, JSON-LD and Next.js canonical and hreflang metadata. Replace sample content and review crawler permissions before publishing.
+
+## Integrations
+
+```sh
+curl -X POST https://geo.ai80.vip/api/geo-audit \
+  -H 'Content-Type: application/json' \
+  -d '{"url":"https://geo.ai80.vip"}'
+```
+
+This public endpoint is rate-limited and checks outbound destinations for SSRF. Only submit public URLs. When `persisted` is true, `reportUrl` leads to a public domain report with up to ten results and a score change when available.
+
+For [MCP](https://geo.ai80.vip/docs/mcp-server), create an [API key](https://geo.ai80.vip/settings/api-keys) and use Bearer authentication with Streamable HTTP at `https://geo.ai80.vip/api/mcp`. Try `audit_site_geo`, `generate_llms_txt` and `get_account_credits`. MCP audits cost no credits and do not save reports.
+
+## Working on the project
+
+The Next.js 15 app uses TypeScript and next-intl. Audit logic lives in `src/lib/geo-audit`. Velite builds paired English and Chinese MDX files from `content/docs` and `content/blog`.
+
+Install dependencies with `pnpm install`. For local development, configure local values following `.env.example`, including a PostgreSQL database for reports and a Better Auth secret for accounts. Run `pnpm dev`. Verify changes with `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm build`.
+
+[Pricing](https://geo.ai80.vip/pricing) · [Support](mailto:support@ai80.vip)

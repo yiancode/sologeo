@@ -161,7 +161,7 @@ export const mcpServer: McpServer<McpContext> = {
 
   resources: [
     {
-      uri: "solosaas://account",
+      uri: "sologeo://account",
       name: "account",
       title: "Account",
       description: "Credit balance and workspaces of the authenticated user",
@@ -175,7 +175,7 @@ export const mcpServer: McpServer<McpContext> = {
       },
     },
     {
-      uri: "solosaas://models",
+      uri: "sologeo://models",
       name: "models",
       title: "AI models",
       description: "Available AI models with estimated prices in credits",
@@ -183,7 +183,7 @@ export const mcpServer: McpServer<McpContext> = {
       read: async () => JSON.stringify(listModels()),
     },
     {
-      uri: "solosaas://plans",
+      uri: "sologeo://plans",
       name: "plans",
       title: "Plans",
       description: "Subscription plans and credit packs",

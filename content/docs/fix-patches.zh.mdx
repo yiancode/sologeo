@@ -1,0 +1,19 @@
+---
+title: "如何应用修复补丁"
+description: "把五份示例改成适合自己网站的配置。"
+published: true
+section: "使用指南"
+order: 4
+---
+
+## 放在根目录的文件
+
+- **robots.txt** 示例默认放行所有路径，也列出了 GPTBot、ClaudeBot 和 PerplexityBot。只合并你打算开放的规则，保留原有限制。核对站点地图地址，另行提供 sitemap.xml。
+- **llms.txt** 示例用的是 SoloGEO 的名称、简介和链接。以首页为基准地址，换成自己的产品介绍和真实路径。
+- **llms-full.txt** 适合按语言展开说明。可以和短版一起发布，只有短版参与评分。
+
+## 写进页面源码的内容
+
+修改 **JSON-LD** 中的软件和组织信息。没有真实问答时，删除空的 FAQ 条目。把 JSON 放进 `<script type="application/ld+json">` 标签，并补上结束标签。
+
+将 **Next.js metadata** 示例中的 alternates 合并到现有配置，核对规范网址（canonical）、各语言链接（hreflang）和 x-default。标题和描述需要单独填写。上线后[重新体检](/zh/audit)。

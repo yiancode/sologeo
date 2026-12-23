@@ -16,7 +16,7 @@ describe("reports", () => {
       ["Example.COM", "example.com"],
       ["example.com.", "example.com"],
       ["https://Example.com:443/a?q=1", "example.com"],
-      [`https://solo.ai80.vip/${"a".repeat(1000)}`, "solo.ai80.vip"],
+      [`https://geo.ai80.vip/${"a".repeat(1000)}`, "geo.ai80.vip"],
     ] as const)
       assert.equal(normalizeDomain(i), o);
   });
@@ -46,13 +46,13 @@ describe("reports", () => {
     assert.deepEqual(buildScoreDelta(80, 80), { previousScore: 80, delta: 0 });
   });
   it("path and fallback", async () => {
-    assert.equal(getReportPath("solo.ai80.vip", "en"), "/reports/solo.ai80.vip");
-    assert.equal(getReportPath("solo.ai80.vip", "zh"), "/zh/reports/solo.ai80.vip");
+    assert.equal(getReportPath("geo.ai80.vip", "en"), "/reports/geo.ai80.vip");
+    assert.equal(getReportPath("geo.ai80.vip", "zh"), "/zh/reports/geo.ai80.vip");
     const old = process.env.DATABASE_URL;
     delete process.env.DATABASE_URL;
     assert.equal(
       await saveGeoAuditReport({
-        url: "https://solo.ai80.vip",
+        url: "https://geo.ai80.vip",
         score: 80,
         breakdown: {},
         issues: [],
@@ -60,7 +60,7 @@ describe("reports", () => {
       } as GeoAuditResult),
       null
     );
-    assert.equal(await getLatestDomainReport("solo.ai80.vip"), null);
+    assert.equal(await getLatestDomainReport("geo.ai80.vip"), null);
     if (old) process.env.DATABASE_URL = old;
   });
 });

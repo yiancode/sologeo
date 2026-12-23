@@ -136,7 +136,7 @@ test("tools/call runs tools and reports bad input to the model", async () => {
 test("resources can be listed and read", async () => {
   const list = await legacy("resources/list");
   assert.ok(list.json.result.resources.every((item: object) => !("read" in item)));
-  const read = await legacy("resources/read", { uri: "solosaas://plans" });
+  const read = await legacy("resources/read", { uri: "sologeo://plans" });
   assert.ok(JSON.parse(read.json.result.contents[0].text).plans.length > 0);
   const missing = await legacy("resources/read", { uri: "file:///etc/passwd" });
   assert.equal(missing.json.error.code, -32002);
@@ -150,7 +150,7 @@ test("modern: discover, result type and cache hints", async () => {
   assert.equal(discover.json.result._meta["io.modelcontextprotocol/serverInfo"].name, "sologeo");
   const list = await modern("tools/list");
   assert.equal(list.json.result.cacheScope, "public");
-  const read = await modern("resources/read", { uri: "solosaas://models" });
+  const read = await modern("resources/read", { uri: "sologeo://models" });
   assert.equal(read.json.result.cacheScope, "private");
   assert.equal((await modern("initialize")).status, 404);
 });

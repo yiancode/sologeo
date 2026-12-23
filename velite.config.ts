@@ -46,7 +46,7 @@ const posts = defineCollection({
       image: s.string().optional(),
       category: s.string().optional(),
       tags: s.array(s.string()).default([]),
-      author: s.string().default("SoloSaaS"),
+      author: s.string().default("SoloGEO"),
       body: s.mdx(),
       raw: s.raw(),
       toc: s.toc(),

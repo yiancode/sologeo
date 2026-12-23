@@ -371,7 +371,7 @@
   },
   "blog": {
     "title": "博客",
-    "description": "技术分享、教程与最新动态。",
+    "description": "读懂 GEO 分数，检查爬虫权限，写好 llms.txt。",
     "noPosts": "暂无文章。",
     "tags": "标签",
     "allTags": "所有标签",

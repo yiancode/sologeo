@@ -7,7 +7,7 @@ export const maxDuration = 60;
 /**
  * MCP server (Streamable HTTP). Authenticate with an API key from /settings/api-keys:
  *
- *   claude mcp add --transport http solosaas https://your-app.com/api/mcp \
+ *   claude mcp add --transport http sologeo https://geo.ai80.vip/api/mcp \
  *     --header "Authorization: Bearer sk-..."
  */
 export function POST(request: Request) {
