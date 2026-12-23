@@ -20,7 +20,7 @@
     "blog": "博客",
     "docs": "文档",
     "signIn": "登录",
-    "signUp": "免费开始",
+    "signUp": "免费体检",
     "signOut": "退出登录",
     "dashboard": "控制台",
     "settings": "设置",
@@ -28,74 +28,70 @@
     "language": "Switch to English",
     "theme": "切换明暗主题",
     "menu": "展开或收起导航",
-    "audit": "GEO Audit"
+    "audit": "GEO 体检"
   },
   "landing": {
-    "heroTitle": "更快上线",
-    "heroSubtitle": "面向 AI 搜索可见度的 GEO 体检、修复补丁与 MCP 工具。",
-    "heroBadge": "已在 GitHub 开源",
-    "heroCta": "免费开始",
-    "heroCtaSecondary": "GitHub 查看",
+    "heroTitle": "给网站做一次",
+    "heroSubtitle": "SoloGEO 按百分制为网站评分，列出 GEO 问题并生成可复制的修复补丁。也可以通过 MCP 让 AI 智能体直接体检。",
+    "heroBadge": "GitHub 开源项目",
+    "heroCta": "免费体检",
+    "heroCtaSecondary": "查看 GitHub 源码",
     "featuresTitle": "让网站更容易被 AI 搜索理解",
     "featuresSubtitle": "检查影响可发现性的信号，并修复关键缺口。",
-    "testimonialsTitle": "深受独立开发者喜爱",
     "faqTitle": "常见问题",
-    "ctaTitle": "亲手试试 {name}",
-    "ctaSubtitle": "注册即可获得 {count} 个 GEO 体检积分，提升网站可见度。",
-    "ctaPrimary": "免费开始",
+    "ctaTitle": "用 {name} 检查你的网站",
+    "ctaSubtitle": "输入网址，查看评分和修复建议。无需登录，不扣积分。",
     "ctaSecondary": "查看 GitHub 源码",
-    "logoCloudTitle": "基于开放 Web 标准构建",
-    "heroLine": "AI 搜索可见度，<accent>变得可执行。</accent>",
-    "demo": "观看演示",
-    "demoTitle": "{name} 产品演示 · 48 秒",
+    "logoCloudTitle": "支持的格式与工具",
+    "heroLine": "AI 搜索<accent>可见度体检。</accent>",
     "docs": "查看开发文档",
     "features": {
-      "auth": {
-        "title": "用户登录",
-        "description": "支持 GitHub、Google、LinuxDo、微信扫码和邮箱密码登录。"
-      },
-      "payments": {
-        "title": "收款与订阅",
-        "description": "通过 Stripe、Creem、Polar 或 Dodo Payments 销售订阅和积分包。"
-      },
-      "models": {
+      "engine": {
         "title": "GEO 体检引擎",
-        "description": "一次检查 robots.txt、llms.txt、站点地图、canonical、hreflang、JSON-LD 与 Open Graph。"
+        "description": "从可抓取性、llms.txt、JSON-LD 和页面元数据四项打分，满分 100 分，逐项列出扣分原因。"
       },
-      "credits": {
-        "title": "GEO 体检积分",
-        "description": "使用积分运行结构化体检，获取优先级问题与可分享报告。"
+      "patches": {
+        "title": "修复补丁",
+        "description": "复制 robots.txt、llms.txt、JSON-LD 和含 canonical、hreflang 链接的 Next.js 元数据。"
+      },
+      "reports": {
+        "title": "报告与历史记录",
+        "description": "按域名查看历次体检的评级（A 至 F）和分数变化，了解本次比上次多得或少得几分。"
+      },
+      "crawlers": {
+        "title": "AI 爬虫访问规则",
+        "description": "检查 robots.txt 中的爬虫规则和站点地图链接，复制适用于 GPTBot、ClaudeBot 和 PerplexityBot 的放行规则。"
       },
       "mcp": {
         "title": "MCP 工具",
-        "description": "让兼容的 AI 代理安全检查 GEO 信号并应用修复补丁。"
+        "description": "让智能体调用 audit_site_geo 免费体检，或用 generate_llms_txt 起草 llms.txt。"
       },
-      "teams": {
-        "title": "团队工作区",
-        "description": "邀请成员、分配角色，并为每个团队单独管理订阅。"
+      "credits": {
+        "title": "GEO 体检与积分",
+        "description": "GEO 体检不扣积分。账户积分可用于 AI 文本生成等功能。"
       }
     },
-    "quickstart": "阅读快速入门指南",
     "faq": {
-      "license": {
-        "question": "模板可以免费商用吗？",
-        "answer": "可以。MIT 许可允许商用，分发代码时需保留版权和许可声明。部署、支付和 AI 服务按所选服务商的标准收费。"
-      },
-      "models": {
+      "checks": {
         "question": "SoloGEO 会检查什么？",
-        "answer": "SoloGEO 检查 robots.txt、llms.txt、sitemap.xml、canonical、hreflang、JSON-LD 和 Open Graph，并提供修复补丁与可分享报告。"
+        "answer": "可抓取性占 30 分（robots.txt 和 sitemap.xml 各 15 分），llms.txt 占 25 分，可解析的 JSON-LD 占 20 分，页面标题和 meta 描述共占 25 分。报告逐项列出问题和扣分。"
       },
-      "payments": {
-        "question": "能用人民币收款吗？",
-        "answer": "可以。人民币交易默认由 Stripe 处理。符合条件的 Stripe 账户可开通微信支付和支付宝。"
+      "patches": {
+        "question": "修复补丁包含哪些内容？",
+        "answer": "补丁包括带 Sitemap 地址和 Googlebot、Bingbot、GPTBot 等爬虫放行规则的 robots.txt、中英双语的 llms.txt 和 llms-full.txt 草稿、JSON-LD，以及 Next.js 的 canonical 和 hreflang 配置。发布前请按网站实际情况调整。"
       },
-      "deployment": {
-        "question": "可以部署在哪里？",
-        "answer": "可以部署到 Vercel，也可以用项目自带的 Docker 配置部署到自己的服务器。部署指南涵盖 PostgreSQL、环境变量、Webhook 和定时任务。"
+      "mcp": {
+        "question": "如何让 AI 智能体运行体检？",
+        "answer": "在 MCP 客户端中配置本站的 /api/mcp 地址和 API 密钥，再让智能体用目标网址调用 audit_site_geo。体检不扣积分。"
+      },
+      "plans": {
+        "question": "Free 和 Pro 有什么区别？",
+        "answer": "Free 注册时一次性赠送 {signup} 积分，提供社区支持。Pro 每月发放 {monthly} 积分，提供优先支持。积分用于 AI 功能，两种套餐均可免费体检。"
       }
     },
-    "footerDescription": "面向 AI 搜索可见度的 GEO 体检、修复补丁与 MCP 工具。",
-    "metaTitle": "面向 AI 搜索可见度的 GEO 体检、修复补丁与 MCP 工具。"
+    "footerDescription": "SoloGEO 帮你发现影响 AI 抓取和理解网页的问题，并提供修复补丁。",
+    "metaTitle": "AI 搜索可见度体检与 GEO 修复",
+    "mcpGuide": "查看 MCP 接入指南"
   },
   "auth": {
     "signIn": "登录",
@@ -223,7 +219,7 @@
   },
   "pricing": {
     "title": "选择适合你的套餐",
-    "subtitle": "注册领取免费积分，订阅后每月可获得新的积分。",
+    "subtitle": "无需注册即可免费体检。按 AI 积分用量和支持需求选择套餐。",
     "billingCycle": "计费周期",
     "monthly": "月付",
     "yearly": "年付",
@@ -237,16 +233,13 @@
     "noSubscription": "无需订阅",
     "billedMonthly": "按月支付",
     "billedYearly": "每年支付 {amount}",
-    "creditsPerMonth": "每月 {count} 个 GEO 体检积分",
-    "signupCredits": "注册赠送 {count} 个 GEO 体检积分",
+    "creditsPerMonth": "每月 {count} 积分",
+    "signupCredits": "注册赠送 {count} 积分",
     "features": {
-      "basicModels": "标准 GEO 体检与核心检测",
+      "audits": "免费 GEO 百分制体检",
+      "patches": "可复制的修复补丁",
       "communitySupport": "社区支持",
-      "oneProject": "1 个项目",
-      "allModels": "完整 GEO 体检、修复补丁与 MCP",
-      "prioritySupport": "优先技术支持",
-      "unlimitedProjects": "不限项目数量",
-      "apiAccess": "API 访问权限"
+      "prioritySupport": "优先技术支持"
     }
   },
   "settings": {

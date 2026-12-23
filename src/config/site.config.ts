@@ -21,22 +21,19 @@ export const siteConfig = {
   landing: {
     hero: {
       ctaPrimary: { href: "/audit" },
-      ctaSecondary: { href: "https://github.com/yiancode/solosass-template" },
-      demo: "/landing/solosaas-demo-1080p.mp4",
+      ctaSecondary: { href: "https://github.com/yiancode/sologeo" },
     },
     features: [
-      { key: "auth", href: "/docs/authentication" },
-      { key: "payments", href: "/docs/payments" },
-      { key: "models", href: "/docs/ai" },
-      { key: "credits", href: "/docs/credits" },
+      { key: "engine", href: "/audit" },
+      { key: "patches", href: "/audit" },
+      { key: "reports", href: "/audit" },
+      { key: "crawlers", href: "/docs/seo" },
       { key: "mcp", href: "/docs/mcp-server" },
-      { key: "teams", href: "/docs/organizations" },
+      { key: "credits", href: "/pricing" },
     ],
-    faq: ["license", "models", "payments", "deployment"],
+    faq: ["checks", "patches", "mcp", "plans"],
     logoCloud: [
       { name: "Next.js", logo: "/logos/nextjs.svg" },
-      { name: "PostgreSQL", logo: "/logos/postgresql.svg" },
-      { name: "Creem", logo: "/logos/creem.svg" },
       { name: "Schema.org", logo: "/logos/schema-org.svg" },
       { name: "llms.txt", logo: "/logos/llms-txt.svg" },
       { name: "MCP", logo: "/logos/mcp.svg" },
@@ -62,7 +59,7 @@ export const siteConfig = {
       yearlyPrice: 0,
       credits: 0, // no subscription, so nothing recurring; see auth.newUserCredits
       popular: false,
-      features: ["basicModels", "communitySupport", "oneProject"],
+      features: ["audits", "patches", "communitySupport"],
       stripePriceIds: { monthly: null, yearly: null },
       creemProductIds: { monthly: null, yearly: null },
       polarProductIds: { monthly: null, yearly: null },
@@ -75,7 +72,7 @@ export const siteConfig = {
       yearlyPrice: 190,
       credits: 2000,
       popular: true,
-      features: ["allModels", "prioritySupport", "unlimitedProjects", "apiAccess"],
+      features: ["audits", "patches", "prioritySupport"],
       stripePriceIds: {
         monthly: process.env.STRIPE_PRO_MONTHLY_PRICE_ID || "",
         yearly: process.env.STRIPE_PRO_YEARLY_PRICE_ID || "",
@@ -177,7 +174,7 @@ export const siteConfig = {
   // Social links
   social: {
     twitter: "https://x.com/yiancode",
-    github: "https://github.com/yiancode/solosass-template",
+    github: "https://github.com/yiancode/sologeo",
     discord: undefined as string | undefined,
     email: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || undefined,
   },

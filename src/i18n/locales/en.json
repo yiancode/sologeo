@@ -20,7 +20,7 @@
     "blog": "Blog",
     "docs": "Docs",
     "signIn": "Sign in",
-    "signUp": "Get started",
+    "signUp": "Run a free audit",
     "signOut": "Sign Out",
     "dashboard": "Dashboard",
     "settings": "Settings",
@@ -31,71 +31,67 @@
     "audit": "GEO Audit"
   },
   "landing": {
-    "heroTitle": "Launch your",
-    "heroSubtitle": "GEO audits, fix patches and MCP tools for AI-search visibility.",
+    "heroTitle": "Audit your site for",
+    "heroSubtitle": "SoloGEO scores your site out of 100, lists GEO issues and gives you fixes to copy. Run the same checks from your AI agent with MCP.",
     "heroBadge": "Open source on GitHub",
-    "heroCta": "Get started free",
+    "heroCta": "Run a free audit",
     "heroCtaSecondary": "View on GitHub",
     "featuresTitle": "Make your site easier for AI search to understand",
     "featuresSubtitle": "Audit the signals that shape discoverability and fix the gaps.",
-    "testimonialsTitle": "Loved by indie developers",
     "faqTitle": "Common questions",
-    "ctaTitle": "Try {name} in action",
-    "ctaSubtitle": "Start with {count} GEO audit credits and improve your site visibility.",
-    "ctaPrimary": "Get Started Free",
+    "ctaTitle": "Check your site with {name}",
+    "ctaSubtitle": "Enter a URL to see your score and fixes. No sign-in or credits required.",
     "ctaSecondary": "View on GitHub",
-    "logoCloudTitle": "Built on open web standards",
-    "heroLine": "AI-search visibility <accent>made actionable.</accent>",
-    "demo": "Watch demo",
-    "demoTitle": "{name} product demo · 48s",
+    "logoCloudTitle": "Formats and tools SoloGEO supports",
+    "heroLine": "AI search <accent>visibility.</accent>",
     "docs": "Explore the docs",
     "features": {
-      "auth": {
-        "title": "User accounts",
-        "description": "Accept sign-ins with GitHub, Google, LinuxDo, WeChat QR codes or email."
-      },
-      "payments": {
-        "title": "Payments",
-        "description": "Sell subscriptions and credit packs through Stripe, Creem, Polar or Dodo Payments."
-      },
-      "models": {
+      "engine": {
         "title": "GEO audit engine",
-        "description": "Check robots.txt, llms.txt, sitemaps, canonicals, hreflang, JSON-LD and Open Graph in one audit."
+        "description": "Get a score out of 100 for crawlability, llms.txt, JSON-LD and page metadata. See where you lost points."
       },
-      "credits": {
-        "title": "GEO audit credits",
-        "description": "Use credits for structured audits, prioritized findings and shareable reports."
+      "patches": {
+        "title": "Fix patches",
+        "description": "Copy robots.txt, llms.txt, JSON-LD and Next.js metadata with canonical and hreflang links."
+      },
+      "reports": {
+        "title": "Reports & history",
+        "description": "Track each domain’s grade from A to F and compare its score with the previous audit."
+      },
+      "crawlers": {
+        "title": "AI crawler access",
+        "description": "Check robots.txt for crawler rules and a sitemap link. Copy allow rules for GPTBot, ClaudeBot and PerplexityBot."
       },
       "mcp": {
         "title": "MCP tools",
-        "description": "Give compatible AI agents secure tools to inspect GEO signals and apply fix patches."
+        "description": "Let your agent run audit_site_geo at no credit cost or draft llms.txt with generate_llms_txt."
       },
-      "teams": {
-        "title": "Team workspaces",
-        "description": "Invite teammates, assign roles and manage subscriptions for each workspace."
+      "credits": {
+        "title": "GEO audit credits",
+        "description": "GEO audits use zero credits. Account credits pay for AI features such as text generation."
       }
     },
-    "quickstart": "Read the quickstart",
     "faq": {
-      "license": {
-        "question": "Can I use the starter for a commercial product?",
-        "answer": "Yes. The MIT license allows commercial use. Keep the copyright and license notice when you distribute the code. You pay for the hosting, payment and AI services you choose."
-      },
-      "models": {
+      "checks": {
         "question": "What does SoloGEO check?",
-        "answer": "SoloGEO checks robots.txt, llms.txt, sitemap.xml, canonical URLs, hreflang, JSON-LD and Open Graph, then provides fix patches and shareable reports."
+        "answer": "Crawlability is worth 30 points (15 each for robots.txt and sitemap.xml), llms.txt 25, parseable JSON-LD 20, and the page title and meta description together 25. The report lists issues and deductions."
       },
-      "payments": {
-        "question": "Can I accept payments in Chinese yuan?",
-        "answer": "Yes. Stripe handles CNY payments in the default routing configuration. You can enable WeChat Pay and Alipay on a supported Stripe account."
+      "patches": {
+        "question": "What’s in the fix patches?",
+        "answer": "Copy a robots.txt with a Sitemap line and allow rules for Googlebot, Bingbot, GPTBot and other crawlers, bilingual llms.txt and llms-full.txt drafts, JSON-LD and Next.js canonical and hreflang metadata. Review the drafts before publishing."
       },
-      "deployment": {
-        "question": "Where can I deploy my app?",
-        "answer": "Use Vercel or run the included Docker image on your own server. The deployment guide covers PostgreSQL, environment variables, webhooks and scheduled tasks."
+      "mcp": {
+        "question": "How do I run an audit from my AI agent?",
+        "answer": "Connect your MCP client to /api/mcp on this site with your API key. Ask your agent to call audit_site_geo with a URL. This uses no credits."
+      },
+      "plans": {
+        "question": "How do Free and Pro differ?",
+        "answer": "Free includes a one-time grant of {signup} credits at sign-up and community support. Pro includes {monthly} credits per month and priority support. Credits pay for AI features. Audits are free on both plans."
       }
     },
-    "footerDescription": "GEO Audit, Fix Patches & MCP for AI-search visibility.",
-    "metaTitle": "GEO Audit, Fix Patches & MCP for AI-search visibility."
+    "footerDescription": "SoloGEO checks how easily AI crawlers can find and read your site.",
+    "metaTitle": "AI Search Visibility Audit & GEO Fixes",
+    "mcpGuide": "Read the MCP guide"
   },
   "auth": {
     "signIn": "Sign In",
@@ -223,7 +219,7 @@
   },
   "pricing": {
     "title": "Choose your plan",
-    "subtitle": "Start with free credits or subscribe for a fresh balance each month.",
+    "subtitle": "GEO audits are free, even without an account. Choose a plan for AI credits and support.",
     "billingCycle": "Billing cycle",
     "monthly": "Monthly",
     "yearly": "Yearly",
@@ -237,16 +233,13 @@
     "noSubscription": "No subscription required",
     "billedMonthly": "Billed monthly",
     "billedYearly": "{amount} billed annually",
-    "creditsPerMonth": "{count} GEO audit credits per month",
-    "signupCredits": "{count} GEO audit credits at sign-up",
+    "creditsPerMonth": "{count} credits per month",
+    "signupCredits": "{count} credits at sign-up",
     "features": {
-      "basicModels": "Standard GEO audits & core checks",
+      "audits": "Free 100-point GEO audits",
+      "patches": "Copy-ready fix patches",
       "communitySupport": "Community support",
-      "oneProject": "One project",
-      "allModels": "Full GEO audits, fix patches & MCP",
-      "prioritySupport": "Priority support",
-      "unlimitedProjects": "Unlimited projects",
-      "apiAccess": "API access"
+      "prioritySupport": "Priority support"
     }
   },
   "settings": {

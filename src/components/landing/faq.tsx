@@ -14,7 +14,10 @@ export async function FAQ() {
   const t = await getTranslations("landing");
   const items = siteConfig.landing.faq.map((key) => ({
     question: t(`faq.${key}.question`),
-    answer: t(`faq.${key}.answer`),
+    answer: t(`faq.${key}.answer`, {
+      signup: siteConfig.auth.newUserCredits,
+      monthly: siteConfig.plans[1].credits,
+    }),
   }));
 
   return (
@@ -22,8 +25,8 @@ export async function FAQ() {
       <FaqJsonLd items={items} />
       <div>
         <h2 id="faq-title">{t("faqTitle")}</h2>
-        <Link className="kit-link" href="/docs/getting-started">
-          {t("quickstart")} <ArrowRight size={16} aria-hidden="true" />
+        <Link className="kit-link" href="/docs/mcp-server">
+          {t("mcpGuide")} <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
       <Accordion type="single" collapsible className="border-t">

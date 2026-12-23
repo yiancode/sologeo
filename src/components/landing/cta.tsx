@@ -10,7 +10,7 @@ export async function CTA() {
     <section className="site-width start">
       <div>
         <h2>{t("ctaTitle", { name: siteConfig.name })}</h2>
-        <p>{t("ctaSubtitle", { count: siteConfig.auth.newUserCredits })}</p>
+        <p>{t("ctaSubtitle")}</p>
       </div>
       <div className="summit-actions">
         <Link className="summit-button" href={siteConfig.landing.hero.ctaPrimary.href}>

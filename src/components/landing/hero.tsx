@@ -2,7 +2,6 @@ import { ArrowRight, ArrowUpRight, Github } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { siteConfig } from "@/config/site.config";
 import { Link } from "@/i18n/navigation";
-import { Demo } from "./demo";
 
 export async function Hero() {
   const t = await getTranslations("landing");
@@ -23,8 +22,7 @@ export async function Hero() {
           <ArrowUpRight size={14} aria-hidden="true" />
         </a>
         <h1 id="hero-heading">
-          {t("heroTitle")}
-          <br />
+          {t("heroTitle")} <br />
           {t.rich("heroLine", { accent: (text) => <em>{text}</em> })}
         </h1>
         <p>{t("heroSubtitle")}</p>
@@ -33,7 +31,15 @@ export async function Hero() {
             {t("heroCta")}
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
-          <Demo />
+          <a
+            className="summit-button summit-outline"
+            href={hero.ctaSecondary.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Github size={18} aria-hidden="true" />
+            {t("heroCtaSecondary")}
+          </a>
         </div>
       </div>
     </section>

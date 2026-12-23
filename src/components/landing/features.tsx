@@ -1,24 +1,24 @@
 import {
   ArrowRight,
   ArrowUpRight,
+  Bot,
   Boxes,
-  BrainCircuit,
   Coins,
-  CreditCard,
-  Fingerprint,
-  Users,
+  FileCode,
+  Gauge,
+  History,
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { siteConfig } from "@/config/site.config";
 import { Link } from "@/i18n/navigation";
 
 const icons = {
-  auth: Fingerprint,
-  payments: CreditCard,
-  models: BrainCircuit,
+  reports: History,
+  patches: FileCode,
+  engine: Gauge,
   credits: Coins,
   mcp: Boxes,
-  teams: Users,
+  crawlers: Bot,
 };
 
 export async function Features() {
