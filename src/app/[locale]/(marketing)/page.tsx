@@ -4,7 +4,6 @@ import { CTA } from "@/components/landing/cta";
 import { FAQ } from "@/components/landing/faq";
 import { Features } from "@/components/landing/features";
 import { Hero } from "@/components/landing/hero";
-import { LogoCloud } from "@/components/landing/logo-cloud";
 import { Pricing } from "@/components/landing/pricing";
 import { OrganizationJsonLd, SoftwareApplicationJsonLd } from "@/components/seo/json-ld";
 import { siteConfig } from "@/config/site.config";
@@ -47,12 +46,13 @@ export default async function HomePage() {
     <>
       <SoftwareApplicationJsonLd locale={locale} />
       <OrganizationJsonLd locale={locale} />
-      <Hero />
-      <LogoCloud />
-      <Features />
-      <Pricing />
-      <FAQ />
-      <CTA />
+      <div className="geo-home">
+        <Hero />
+        <Features />
+        <Pricing />
+        <FAQ />
+        <CTA />
+      </div>
     </>
   );
 }
