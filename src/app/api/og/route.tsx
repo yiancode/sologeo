@@ -17,7 +17,7 @@ export async function GET(request: Request) {
         justifyContent: "center",
         backgroundColor: "#081613",
         backgroundImage:
-          "radial-gradient(circle at 25% 25%, rgba(59, 130, 246, 0.15) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(168, 85, 247, 0.15) 0%, transparent 50%)",
+          "radial-gradient(circle at 25% 25%, rgba(98, 242, 196, 0.15) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(0, 118, 92, 0.15) 0%, transparent 50%)",
       }}
     >
       <div
