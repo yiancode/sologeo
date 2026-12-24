@@ -119,14 +119,16 @@ export function NotificationBell() {
                   onClick={() => !n.isRead && markOneRead(n.id)}
                   className={cn(
                     "flex w-full gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50",
-                    !n.isRead && "bg-blue-50/50 dark:bg-blue-950/20"
+                    !n.isRead && "bg-emerald-50/50 dark:bg-emerald-950/20"
                   )}
                 >
                   <span className="text-lg leading-none">{typeIcon(n.type)}</span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-medium truncate">{n.title}</p>
-                      {!n.isRead && <span className="h-2 w-2 shrink-0 rounded-full bg-blue-500" />}
+                      {!n.isRead && (
+                        <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+                      )}
                     </div>
                     <p className="text-xs text-muted-foreground line-clamp-2">{n.body}</p>
                     <p className="text-xs text-muted-foreground mt-1">

@@ -24,42 +24,42 @@ export async function Footer() {
             <h3 className="font-semibold text-sm mb-3">{t("product")}</h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
-                <Link href="/#features" className="hover:text-foreground transition-colors">
+                <Link href="/#features" className="hover:text-primary transition-colors">
                   {t("features")}
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="hover:text-foreground transition-colors">
+                <Link href="/terms" className="hover:text-primary transition-colors">
                   {t("terms")}
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="hover:text-foreground transition-colors">
+                <Link href="/privacy" className="hover:text-primary transition-colors">
                   {t("privacy")}
                 </Link>
               </li>
               <li>
-                <Link href="/refund" className="hover:text-foreground transition-colors">
+                <Link href="/refund" className="hover:text-primary transition-colors">
                   {t("refund")}
                 </Link>
               </li>
               <li>
-                <Link href="/pricing" className="hover:text-foreground transition-colors">
+                <Link href="/pricing" className="hover:text-primary transition-colors">
                   {t("pricing")}
                 </Link>
               </li>
               <li>
-                <Link href="/use-cases" className="hover:text-foreground transition-colors">
+                <Link href="/use-cases" className="hover:text-primary transition-colors">
                   {t("useCases")}
                 </Link>
               </li>
               <li>
-                <Link href="/docs" className="hover:text-foreground transition-colors">
+                <Link href="/docs" className="hover:text-primary transition-colors">
                   {t("docs")}
                 </Link>
               </li>
               <li>
-                <Link href="/blog" className="hover:text-foreground transition-colors">
+                <Link href="/blog" className="hover:text-primary transition-colors">
                   {t("blog")}
                 </Link>
               </li>
@@ -73,7 +73,7 @@ export async function Footer() {
               <li>
                 <Link
                   href={siteConfig.social.github}
-                  className="hover:text-foreground transition-colors"
+                  className="hover:text-primary transition-colors"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -83,7 +83,7 @@ export async function Footer() {
               <li>
                 <Link
                   href={siteConfig.social.twitter}
-                  className="hover:text-foreground transition-colors"
+                  className="hover:text-primary transition-colors"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -94,7 +94,7 @@ export async function Footer() {
                 <li>
                   <Link
                     href={siteConfig.social.discord}
-                    className="hover:text-foreground transition-colors"
+                    className="hover:text-primary transition-colors"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -106,7 +106,7 @@ export async function Footer() {
                 <li>
                   <a
                     href={`mailto:${siteConfig.social.email}`}
-                    className="hover:text-foreground transition-colors"
+                    className="hover:text-primary transition-colors"
                   >
                     {t("contact")}
                   </a>
@@ -122,7 +122,7 @@ export async function Footer() {
               <li>
                 <a
                   href={`${siteConfig.social.github}/blob/main/LICENSE`}
-                  className="hover:text-foreground transition-colors"
+                  className="hover:text-primary transition-colors"
                 >
                   {t("license")}
                 </a>

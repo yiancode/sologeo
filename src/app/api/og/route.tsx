@@ -15,7 +15,7 @@ export async function GET(request: Request) {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#0a0a0a",
+        backgroundColor: "#081613",
         backgroundImage:
           "radial-gradient(circle at 25% 25%, rgba(59, 130, 246, 0.15) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(168, 85, 247, 0.15) 0%, transparent 50%)",
       }}
@@ -66,7 +66,7 @@ export async function GET(request: Request) {
               width: 40,
               height: 40,
               borderRadius: 8,
-              background: "linear-gradient(135deg, #3b82f6, #a855f7)",
+              background: "linear-gradient(135deg, #00765c, #00533f)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",

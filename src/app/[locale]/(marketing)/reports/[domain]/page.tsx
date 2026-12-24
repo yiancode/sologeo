@@ -42,17 +42,27 @@ export default async function ReportPage({
     <main className="site-width py-16 space-y-8">
       <header>
         <p className="text-sm text-muted-foreground">{t("reportTitle")}</p>
-        <h1 className="text-4xl font-bold">{safeDomain}</h1>
-        <a className="underline text-sm" href={latest.url} target="_blank" rel="noreferrer">
+        <h1 className="break-all text-4xl font-bold">{safeDomain}</h1>
+        <a
+          className="break-all text-primary underline text-sm"
+          href={latest.url}
+          target="_blank"
+          rel="noreferrer"
+        >
           {latest.url}
         </a>
       </header>
-      <section className="flex gap-4 items-center">
-        <div className="text-6xl font-bold">
-          {latest.score}
+      <section className="geo-report flex flex-wrap gap-4 items-center">
+        <div className="geo-ring w-40">
+          <b>{latest.score}</b>
           <span className="text-lg">/100</span>
         </div>
-        <span className="rounded border px-3 py-2">{t("grade", { grade: latest.grade })}</span>
+        <span
+          data-grade={latest.grade}
+          className="geo-grade rounded-lg border bg-muted px-3 py-2 font-mono text-primary"
+        >
+          {t("grade", { grade: latest.grade })}
+        </span>
         {report.delta !== null && (
           <span>
             {report.previousScore} → {latest.score} ({report.delta > 0 ? "+" : ""}
@@ -73,10 +83,10 @@ export default async function ReportPage({
           {(latest.checks as { category?: string; status?: string; message?: string }[]).map(
             (c) => (
               <div
-                className="rounded border p-4"
+                className="rounded-xl border bg-card p-4"
                 key={`${c.category ?? ""}-${c.status ?? ""}-${c.message ?? ""}`}
               >
-                <b>{c.category || t("check")}</b>
+                <b className="font-mono text-primary">{c.category || t("check")}</b>
                 <p>{c.status}</p>
                 <p className="text-sm text-muted-foreground">{c.message}</p>
               </div>
@@ -88,7 +98,7 @@ export default async function ReportPage({
         <h2 className="text-xl font-semibold mb-3">{t("history")}</h2>
         <ul className="space-y-2">
           {history.map((h, i) => (
-            <li className="rounded border p-3" key={h.id}>
+            <li className="rounded-xl border bg-card p-3" key={h.id}>
               {new Date(h.createdAt).toUTCString()} · {h.score}/100 · {h.grade}
               {history[i + 1] &&
                 ` (${h.score - history[i + 1].score > 0 ? "+" : ""}${h.score - history[i + 1].score})`}
@@ -96,7 +106,10 @@ export default async function ReportPage({
           ))}
         </ul>
       </section>
-      <Link href={`/audit?url=https://${safeDomain}`} className="underline">
+      <Link
+        href={`/audit?url=https://${safeDomain}`}
+        className="inline-flex rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground hover:bg-primary/90"
+      >
         {t("reaudit")}
       </Link>
     </main>

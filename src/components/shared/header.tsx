@@ -44,7 +44,18 @@ export function Header() {
         <Brand />
         <nav className="hidden items-center min-[901px]:flex">
           {navLinks.map((link) => (
-            <Link key={link.href} href={link.href} className="transition-colors">
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={
+                pathname === link.href
+                  ? "page"
+                  : pathname.startsWith(`${link.href}/`)
+                    ? "location"
+                    : undefined
+              }
+              className="transition-colors"
+            >
               {link.label}
             </Link>
           ))}
@@ -140,6 +151,13 @@ export function Header() {
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={
+                  pathname === link.href
+                    ? "page"
+                    : pathname.startsWith(`${link.href}/`)
+                      ? "location"
+                      : undefined
+                }
                 className="py-2 text-sm text-muted-foreground hover:text-foreground"
                 onClick={() => setMobileOpen(false)}
               >

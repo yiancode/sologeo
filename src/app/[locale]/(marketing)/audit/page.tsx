@@ -34,9 +34,9 @@ function AuditContent() {
     <div className="site-width py-16">
       <h1 className="text-4xl font-bold">{t("title")}</h1>
       <p className="mt-3 text-muted-foreground">{t("subtitle")}</p>
-      <div className="mt-8 flex gap-2">
+      <div className="mt-8 flex flex-wrap gap-2 rounded-xl border border-primary bg-card p-2 ring-4 ring-muted">
         <input
-          className="flex-1 rounded-md border bg-background px-3 py-2"
+          className="min-w-0 flex-1 rounded-md bg-card focus-visible:outline-2 px-3 py-2"
           placeholder={t("placeholder")}
           value={url}
           onChange={(e) => setUrl(e.target.value)}
@@ -46,18 +46,18 @@ function AuditContent() {
         </Button>
       </div>
       {data && (
-        <div className="mt-10 space-y-6">
-          <div className="text-6xl font-bold">
-            {data.score ?? 0}
+        <div className="geo-report mt-10 space-y-6">
+          <div className="geo-ring w-40">
+            <b>{data.score ?? 0}</b>
             <span className="text-lg">/100</span>
           </div>
           {data.reportUrl && (
-            <div className="rounded-md border p-4">
-              <Link className="font-semibold underline" href={data.reportUrl}>
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-muted p-4">
+              <Link className="font-semibold text-primary underline" href={data.reportUrl}>
                 {t("viewReport")}
               </Link>
               <Button
-                className="ml-3"
+                className="text-primary"
                 size="sm"
                 variant="outline"
                 onClick={() =>
@@ -82,9 +82,9 @@ function AuditContent() {
           <h2 className="text-xl font-semibold">{t("patches")}</h2>
           <div className="grid gap-4 md:grid-cols-2">
             {Object.entries(data.patches || {}).map(([k, v]) => (
-              <div key={k}>
-                <div className="mb-1 font-medium">{k}</div>
-                <pre className="max-h-64 overflow-auto rounded-md border bg-muted p-4 text-xs">
+              <div key={k} className="min-w-0 rounded-xl border bg-muted p-4">
+                <div className="mb-2 font-mono text-primary">{k}</div>
+                <pre className="max-h-64 overflow-auto mb-3 rounded-md bg-[#071b19] text-[#cbeede] p-4 text-xs">
                   {String(v)}
                 </pre>
                 <Button

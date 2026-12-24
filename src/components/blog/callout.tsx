@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 const variants = {
   info: {
     icon: Info,
-    className: "border-blue-500/30 bg-blue-500/5 text-blue-900 dark:text-blue-200",
+    className: "border-emerald-500/30 bg-emerald-500/5 text-emerald-900 dark:text-emerald-200",
   },
   warning: {
     icon: AlertTriangle,

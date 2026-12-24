@@ -64,17 +64,17 @@ export function Pricing() {
     <section
       id="pricing"
       aria-labelledby="pricing-title"
-      className="scroll-mt-20 border-y border-slate-200/80 bg-slate-50/60 py-16 text-slate-950 sm:py-24 dark:border-white/10 dark:bg-white/[0.02] dark:text-slate-50"
+      className="scroll-mt-20 border-y bg-background py-16 text-foreground sm:py-24"
     >
       <div className="mx-auto max-w-4xl px-5 sm:px-8">
         <div className="mb-10 text-center">
           <h2 id="pricing-title" className="text-3xl font-semibold tracking-tight md:text-4xl">
             {t("title")}
           </h2>
-          <p className="mx-auto mt-4 max-w-lg text-pretty leading-relaxed text-slate-600 dark:text-slate-400">
+          <p className="mx-auto mt-4 max-w-lg text-pretty leading-relaxed text-muted-foreground">
             {t("subtitle")}
           </p>
-          <fieldset className="mt-7 inline-flex rounded-full bg-slate-200/70 p-1 text-sm font-medium dark:bg-white/10">
+          <fieldset className="mt-7 inline-flex rounded-full bg-muted p-1 text-sm font-medium">
             <legend className="sr-only">{t("billingCycle")}</legend>
             {(["monthly", "yearly"] as const).map((cycle) => (
               <button
@@ -84,15 +84,15 @@ export function Pricing() {
                 disabled={!!loadingPlan}
                 onClick={() => setInterval(cycle)}
                 className={cn(
-                  "flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 transition-colors focus-visible:outline-2 focus-visible:outline-blue-500",
+                  "flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                   interval === cycle
-                    ? "bg-white shadow-sm dark:bg-slate-700"
-                    : "text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
+                    ? "bg-card text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {t(cycle)}
                 {cycle === "yearly" && maxSavings > 0 && (
-                  <span className="text-xs font-semibold text-blue-700 dark:text-blue-300">
+                  <span className="text-xs font-semibold text-primary">
                     {t("savePercent", { percent: maxSavings })}
                   </span>
                 )}
@@ -117,22 +117,22 @@ export function Pricing() {
               <article
                 key={plan.key}
                 className={cn(
-                  "flex flex-col rounded-2xl border bg-white p-6 sm:p-8 dark:bg-slate-950",
+                  "flex flex-col rounded-2xl border p-6 sm:p-8",
                   plan.popular
-                    ? "border-[#2456e8] shadow-lg shadow-blue-900/5 dark:border-blue-400"
-                    : "border-slate-200 dark:border-white/15"
+                    ? "border-primary bg-accent shadow-lg shadow-primary/5"
+                    : "border-border bg-card"
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-xl font-semibold">{t("planName", { name: plan.name })}</h3>
                   {plan.popular && (
-                    <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#2456e8] dark:bg-blue-400/15 dark:text-blue-300">
+                    <span className="rounded-full bg-card font-mono px-3 py-1 text-xs font-semibold text-primary">
                       {t("mostPopular")}
                     </span>
                   )}
                 </div>
-                <div className="mt-6 text-sm text-slate-600 dark:text-slate-400" aria-live="polite">
-                  <span className="me-1 text-5xl font-semibold tracking-tight text-slate-950 tabular-nums dark:text-white">
+                <div className="mt-6 text-sm text-muted-foreground" aria-live="polite">
+                  <span className="me-1 text-5xl font-semibold tracking-tight text-foreground tabular-nums">
                     {price(monthlyPrice)}
                   </span>
                   {t("perMonth")}
@@ -144,22 +144,16 @@ export function Pricing() {
                         : t("billedMonthly")}
                   </p>
                 </div>
-                <ul className="my-6 flex-1 space-y-3 border-t pt-6 text-sm text-slate-700 dark:text-slate-200">
+                <ul className="my-6 flex-1 space-y-3 border-t pt-6 text-sm text-card-foreground">
                   {[credits, ...plan.features.map((key) => t(`features.${key}`))].map((feature) => (
                     <li key={feature} className="flex items-start gap-3">
-                      <Check
-                        aria-hidden="true"
-                        className="mt-0.5 size-4 shrink-0 text-[#2456e8] dark:text-blue-400"
-                      />
+                      <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
                       {feature}
                     </li>
                   ))}
                 </ul>
                 <Button
-                  className={cn(
-                    "h-11 w-full rounded-lg font-semibold",
-                    plan.popular && "bg-[#2456e8] text-white hover:bg-blue-700"
-                  )}
+                  className="h-11 w-full rounded-lg font-semibold"
                   variant={plan.popular ? "default" : "outline"}
                   disabled={isPending || !!loadingPlan}
                   onClick={() => handleCheckout(plan.key, isFree)}

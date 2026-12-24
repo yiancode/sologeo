@@ -76,8 +76,8 @@ function TocItems({
             <a
               href={item.url}
               className={cn(
-                "block py-1 transition-colors hover:text-foreground",
-                isActive ? "font-medium text-foreground" : "text-muted-foreground"
+                "block py-1 transition-colors hover:text-primary",
+                isActive ? "font-medium text-primary" : "text-muted-foreground"
               )}
             >
               {item.title}
