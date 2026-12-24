@@ -3,7 +3,7 @@ import { ArrowRight, Check, Github, Globe, Radar } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { siteConfig } from "@/config/site.config";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 
 const checks = [
   ["crawl", 30, "robotsRule"],
@@ -63,6 +63,9 @@ export function Hero() {
                 GitHub
               </a>
             </div>
+            <Link className="geo-live-sample" href="/reports/geo.ai80.vip">
+              {t("liveSampleReport")}
+            </Link>
           </div>
           <article className="geo-report">
             <div className="geo-row">

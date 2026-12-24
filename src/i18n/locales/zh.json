@@ -31,6 +31,7 @@
     "audit": "GEO 体检"
   },
   "landing": {
+    "liveSampleReport": "查看在线示例报告：geo.ai80.vip（100/100）",
     "heroTitle": "AI 搜索能否",
     "heroSubtitle": "免费检测爬虫访问配置、llms.txt、结构化数据和页面元信息。查看 GEO 评分，复制修复补丁到项目中。",
     "heroBadge": "GitHub 开源项目",

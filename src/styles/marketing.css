@@ -398,6 +398,7 @@
 .geo-samples,.geo-bots,.geo-grades,.geo-row {display:flex;align-items:center;flex-wrap:wrap;gap:9px}
 .geo-samples,.geo-agent .geo-row {font-size:13px;color:var(--soft-ink)}
 .geo-samples a {margin-left:auto}
+.geo-grid .geo-live-sample {display:inline-block;margin-top:10px;color:var(--brand);font-size:13px;font-weight:600;text-wrap:balance;text-underline-offset:3px}
 .geo-samples button,.geo-bots>span,.geo-grades code,.geo-report small:first-of-type:is(.geo-row *) {border:1px solid var(--rule);background:var(--wash);padding:5px 9px;border-radius:6px;font:12px ui-monospace,monospace}
 .geo-report {background:var(--panel);border:1px solid var(--rule);border-radius:18px;padding:clamp(18px,2.2vw,34px);box-shadow:0 22px 54px #00382714,0 4px 10px #00382708}
 .geo-row {justify-content:space-between}

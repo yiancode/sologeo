@@ -1,8 +1,9 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, getTableColumns, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { geoAuditReports } from "@/db/schema";
 import type { GeoAuditResult } from "@/lib/geo-audit";
 import { buildScoreDelta, normalizeDomain, scoreToGrade } from "./scoring";
+import { reportInstant } from "./time";
 
 export * from "./scoring";
 export async function saveGeoAuditReport(result: GeoAuditResult) {
@@ -40,7 +41,15 @@ export async function getLatestDomainReport(input: string, historyLimit = 10) {
   if (!process.env.DATABASE_URL) return null;
   try {
     const rows = await db
-      .select()
+      .select({
+        ...getTableColumns(geoAuditReports),
+        // Interpret the stored wall clock in the session zone before Drizzle assumes UTC.
+        createdAt: sql<
+          string | Date
+        >`(${geoAuditReports.createdAt} AT TIME ZONE current_setting('TimeZone'))`.mapWith(
+          reportInstant
+        ),
+      })
       .from(geoAuditReports)
       .where(eq(geoAuditReports.domain, domain))
       .orderBy(desc(geoAuditReports.createdAt))

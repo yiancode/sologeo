@@ -31,6 +31,7 @@
     "audit": "GEO Audit"
   },
   "landing": {
+    "liveSampleReport": "View live sample report: geo.ai80.vip (100/100)",
     "heroTitle": "Can AI search",
     "heroSubtitle": "Check crawler access, llms.txt, structured data and page metadata. Get a free GEO score and copy the fixes into your project.",
     "heroBadge": "Open source on GitHub",

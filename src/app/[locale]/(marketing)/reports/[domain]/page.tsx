@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import type { AuditIssue } from "@/lib/geo-audit";
 import { getLatestDomainReport, getReportPath, normalizeDomain } from "@/lib/geo-audit/reports";
 import { storedScores } from "@/lib/geo-audit/scoring";
+import { formatReportTime } from "@/lib/geo-audit/time";
 import { localizedAlternates } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({
@@ -88,10 +89,7 @@ export default async function ReportPage({
         </a>
         <p className="mt-2 text-sm text-muted-foreground">
           {t("audited", {
-            date: latest.createdAt.toLocaleString(locale, {
-              timeZone: "UTC",
-              timeZoneName: "short",
-            }),
+            date: formatReportTime(latest.createdAt, locale),
           })}
         </p>
       </header>
@@ -111,7 +109,7 @@ export default async function ReportPage({
         <ul className="space-y-2">
           {history.map((h, i) => (
             <li className="rounded-xl border bg-card p-3" key={h.id}>
-              {new Date(h.createdAt).toUTCString()} · {h.score}/100 · {h.grade}
+              {formatReportTime(h.createdAt, locale)} · {h.score}/100 · {h.grade}
               {history[i + 1] &&
                 ` (${h.score - history[i + 1].score > 0 ? "+" : ""}${h.score - history[i + 1].score})`}
             </li>
