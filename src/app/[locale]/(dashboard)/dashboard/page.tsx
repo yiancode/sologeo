@@ -92,16 +92,13 @@ export default async function DashboardPage() {
         </Card>
       </div>
 
-      <div className="flex gap-4 mb-8">
-        <Button asChild>
-          <Link href="/ai/chat">{t("startChat")}</Link>
-        </Button>
-        {!activeSub && (
+      {!activeSub && (
+        <div className="flex gap-4 mb-8">
           <Button variant="outline" asChild>
             <Link href="/pricing">{t("upgrade")}</Link>
           </Button>
-        )}
-      </div>
+        </div>
+      )}
 
       {recentUsage.length > 0 && (
         <Card>

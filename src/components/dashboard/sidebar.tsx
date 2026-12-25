@@ -3,11 +3,9 @@
 import {
   CreditCard,
   Gift,
-  ImageIcon,
   Key,
   LayoutDashboard,
   Menu,
-  MessageSquare,
   Settings,
   Shield,
   Ticket,
@@ -38,8 +36,6 @@ interface SidebarProps {
 
 const getNavItems = (isAdmin: boolean, t: (key: string) => string) => [
   { href: "/dashboard", label: t("dashboard"), icon: LayoutDashboard, exact: true },
-  { href: "/ai/chat", label: t("aiChat"), icon: MessageSquare, exact: false },
-  { href: "/ai/image", label: t("aiImage"), icon: ImageIcon, exact: false },
   { href: "/settings/billing", label: t("billing"), icon: CreditCard, exact: true },
   { href: "/settings/team", label: t("team"), icon: Users, exact: true },
   ...(siteConfig.referrals.enabled
