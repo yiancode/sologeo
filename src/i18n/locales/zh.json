@@ -189,6 +189,7 @@
     "planLabel": "{plan} 套餐",
     "freePlanLabel": "免费套餐",
     "creditPacks": "积分包",
+    "creditPacksAlipayNote": "一次性支付支持支付宝 / 银行卡。",
     "currentBalance": "当前余额：{count} 积分",
     "expiresIn": "{days} 天后过期",
     "purchaseCredits": "购买积分",
@@ -261,6 +262,9 @@
     "billedYearly": "每年支付 {amount}",
     "creditsPerMonth": "每月 {count} 积分",
     "signupCredits": "注册赠送 {count} 积分",
+    "oneTimePass": "一次性支付（支持支付宝）",
+    "oneTimePassMonthlyNote": "一次性支付 $19，享 30 天 Pro + 2,000 积分，不自动续费。",
+    "oneTimePassYearlyNote": "一次性支付 $190，享 365 天 Pro + 24,000 积分，不自动续费。",
     "features": {
       "audits": "免费 GEO 百分制体检",
       "patches": "可复制的修复补丁",

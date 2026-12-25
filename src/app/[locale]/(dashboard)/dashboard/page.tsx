@@ -12,6 +12,7 @@ import { aiUsageLog } from "@/db/schema/ai";
 import { creditAccount } from "@/db/schema/credits";
 import { subscription } from "@/db/schema/subscriptions";
 import { auth } from "@/lib/auth";
+import { expireProPasses } from "@/lib/payment/pro-pass";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -25,10 +26,13 @@ export default async function DashboardPage() {
     .from(creditAccount)
     .where(eq(creditAccount.userId, session.user.id));
 
+  await expireProPasses();
+
   const [activeSub] = await db
     .select()
     .from(subscription)
-    .where(and(eq(subscription.userId, session.user.id), eq(subscription.status, "active")));
+    .where(and(eq(subscription.userId, session.user.id), eq(subscription.status, "active")))
+    .orderBy(desc(subscription.currentPeriodEnd));
 
   const recentUsage = await db
     .select()

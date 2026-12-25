@@ -189,6 +189,7 @@
     "planLabel": "{plan} Plan",
     "freePlanLabel": "Free Plan",
     "creditPacks": "Credit Packs",
+    "creditPacksAlipayNote": "One-time payments support Alipay & cards.",
     "currentBalance": "Current balance: {count} credits",
     "expiresIn": "Expires in {days} days",
     "purchaseCredits": "Purchase Credits",
@@ -261,6 +262,9 @@
     "billedYearly": "{amount} billed annually",
     "creditsPerMonth": "{count} credits per month",
     "signupCredits": "{count} credits at sign-up",
+    "oneTimePass": "One-time pass (Alipay)",
+    "oneTimePassMonthlyNote": "$19 once for 30 days of Pro + 2,000 credits. No auto-renewal.",
+    "oneTimePassYearlyNote": "$190 once for 365 days of Pro + 24,000 credits. No auto-renewal.",
     "features": {
       "audits": "Free 100-point GEO audits",
       "patches": "Copy-ready fix patches",

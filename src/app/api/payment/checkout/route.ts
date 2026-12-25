@@ -8,6 +8,7 @@ import {
   parseBillingInterval,
   parseProvider,
   resolveCreditPack,
+  resolveProPassPriceId,
   resolveSubscriptionPriceId,
 } from "@/lib/payment/checkout-guards";
 
@@ -45,14 +46,16 @@ export async function POST(request: NextRequest) {
     if (currency !== "usd" && currency !== "cny") {
       return NextResponse.json({ error: "Invalid currency" }, { status: 400 });
     }
-    if (type !== "subscription" && type !== "credits") {
+    if (type !== "subscription" && type !== "credits" && type !== "pro_pass") {
       return NextResponse.json({ error: "Invalid checkout type" }, { status: 400 });
     }
 
-    const catalog = type === "subscription" ? siteConfig.plans : siteConfig.creditPacks;
-    if (!catalog.some((item) => item.key === planKey)) {
+    const catalog = type === "credits" ? siteConfig.creditPacks : siteConfig.plans;
+    if (
+      !catalog.some((item) => item.key === planKey && (type !== "pro_pass" || item.key !== "free"))
+    ) {
       return NextResponse.json(
-        { error: type === "subscription" ? "Invalid plan" : "Invalid credit pack" },
+        { error: type === "credits" ? "Invalid credit pack" : "Invalid plan" },
         { status: 400 }
       );
     }
@@ -65,7 +68,14 @@ export async function POST(request: NextRequest) {
             provider,
             interval: billingInterval,
           })
-        : (resolveCreditPack({ config: siteConfig, planKey, provider })?.priceId ?? null);
+        : type === "pro_pass"
+          ? resolveProPassPriceId({
+              config: siteConfig,
+              planKey,
+              provider,
+              interval: billingInterval,
+            })
+          : (resolveCreditPack({ config: siteConfig, planKey, provider })?.priceId ?? null);
 
     const provider = resolvePaymentProvider({
       requested,
@@ -99,7 +109,14 @@ export async function POST(request: NextRequest) {
     const { url } =
       type === "subscription"
         ? await gateway.createSubscriptionCheckout({ ...params, interval: billingInterval })
-        : await gateway.createOneTimeCheckout({ ...params, description: String(planKey) });
+        : type === "pro_pass"
+          ? await gateway.createOneTimeCheckout({
+              ...params,
+              interval: billingInterval,
+              purchaseKind: "pro_pass",
+              description: String(planKey),
+            })
+          : await gateway.createOneTimeCheckout({ ...params, description: String(planKey) });
 
     recordAuditEvent({
       action: "billing.checkout_started",

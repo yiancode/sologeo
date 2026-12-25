@@ -37,17 +37,21 @@ export function Pricing() {
       maximumFractionDigits: 2,
     });
 
-  const handleCheckout = async (planKey: string, isFree: boolean) => {
+  const handleCheckout = async (
+    planKey: string,
+    isFree: boolean,
+    type: "subscription" | "pro_pass" = "subscription"
+  ) => {
     if (!session || isFree) {
       router.push(session ? "/dashboard" : "/sign-up");
       return;
     }
-    setLoadingPlan(planKey);
+    setLoadingPlan(`${planKey}:${type}`);
     try {
       const res = await fetch("/api/payment/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "subscription", planKey, interval, locale }),
+        body: JSON.stringify({ type, planKey, interval, locale }),
       });
       if (!res.ok) throw new Error("Checkout failed");
       const { url } = await res.json();
@@ -158,9 +162,28 @@ export function Pricing() {
                   disabled={isPending || !!loadingPlan}
                   onClick={() => handleCheckout(plan.key, isFree)}
                 >
-                  {loadingPlan === plan.key ? tCommon("loading") : action}
+                  {loadingPlan === `${plan.key}:subscription` ? tCommon("loading") : action}
                   <ArrowRight aria-hidden="true" />
                 </Button>
+                {!isFree && (
+                  <>
+                    <Button
+                      className="mt-3 h-11 w-full rounded-lg border-primary/40 bg-card font-semibold text-primary hover:bg-accent"
+                      variant="outline"
+                      disabled={isPending || !!loadingPlan}
+                      onClick={() => handleCheckout(plan.key, false, "pro_pass")}
+                    >
+                      {loadingPlan === `${plan.key}:pro_pass`
+                        ? tCommon("loading")
+                        : t("oneTimePass")}
+                    </Button>
+                    <p className="mt-2 text-center text-xs text-muted-foreground">
+                      {t(
+                        interval === "yearly" ? "oneTimePassYearlyNote" : "oneTimePassMonthlyNote"
+                      )}
+                    </p>
+                  </>
+                )}
               </article>
             );
           })}

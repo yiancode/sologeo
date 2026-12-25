@@ -16,6 +16,7 @@ export type AuditAction =
   | "api_key.revoked"
   | "billing.checkout_started"
   | "billing.credits_purchased"
+  | "billing.pro_pass_purchased"
   | "billing.subscription_synced"
   | "billing.refund_processed"
   | "billing.dispute_created"

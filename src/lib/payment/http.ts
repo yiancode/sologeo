@@ -65,11 +65,14 @@ export function checkoutMetadata(params: {
   planKey: string;
   interval?: string;
   organizationId?: string;
+  /** Marks special purchases, e.g. "pro_pass" for a one-time Pro pass */
+  purchaseKind?: string;
 }): Record<string, string> {
   return {
     userId: params.userId,
     planKey: params.planKey,
     ...(params.interval && { interval: params.interval }),
+    ...(params.purchaseKind && { purchaseKind: params.purchaseKind }),
     ...(params.organizationId && { organizationId: params.organizationId }),
   };
 }

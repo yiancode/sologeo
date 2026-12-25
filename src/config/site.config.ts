@@ -81,6 +81,11 @@ export const siteConfig = {
         monthly: process.env.CREEM_PRO_MONTHLY_PRODUCT_ID || "",
         yearly: process.env.CREEM_PRO_YEARLY_PRODUCT_ID || "",
       },
+      // One-time Pro passes (no auto-renewal); Creem offers Alipay on one-time payments only
+      creemProPassProductIds: {
+        monthly: process.env.CREEM_PRO_MONTHLY_ONETIME_PRODUCT_ID || "",
+        yearly: process.env.CREEM_PRO_YEARLY_ONETIME_PRODUCT_ID || "",
+      },
       polarProductIds: {
         monthly: process.env.POLAR_PRO_MONTHLY_PRODUCT_ID || "",
         yearly: process.env.POLAR_PRO_YEARLY_PRODUCT_ID || "",
