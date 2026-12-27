@@ -658,6 +658,24 @@
     "crawlability": "Crawlability",
     "llms": "llms.txt",
     "structuredData": "Structured data",
-    "metadata": "Metadata"
+    "metadata": "Metadata",
+    "diagnostics": "Detailed diagnostics",
+    "crawlerMatrix": "AI crawler access",
+    "notRecorded": "Not recorded in this report.",
+    "jsonLdDetails": "JSON-LD details",
+    "jsonLdBlocks": "{valid} valid blocks, {invalid} invalid blocks",
+    "jsonLdTypes": "Detected types: {types}",
+    "jsonLdMissing": "Recommended types missing: {types}",
+    "visibilityDetails": "Raw HTML visibility",
+    "visibleText": "Meaningful visible text: {count} characters",
+    "headingCounts": "Headings: H1 {h1}, H2 {h2}",
+    "csrShell": "Client-rendered shell detected",
+    "ssrContent": "Server-rendered content is available",
+    "none": "none",
+    "botStatus": {
+      "allow": "Allowed",
+      "block": "Blocked",
+      "unspecified": "Unspecified"
+    }
   }
 }

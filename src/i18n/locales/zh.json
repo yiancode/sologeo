@@ -658,6 +658,24 @@
     "crawlability": "可抓取性",
     "llms": "llms.txt",
     "structuredData": "结构化数据",
-    "metadata": "元数据"
+    "metadata": "元数据",
+    "diagnostics": "详细诊断",
+    "crawlerMatrix": "AI 爬虫访问权限",
+    "notRecorded": "本报告未记录此项。",
+    "jsonLdDetails": "JSON-LD 详情",
+    "jsonLdBlocks": "有效区块 {valid} 个，无效区块 {invalid} 个",
+    "jsonLdTypes": "检测到的类型：{types}",
+    "jsonLdMissing": "缺少建议类型：{types}",
+    "visibilityDetails": "原始 HTML 可见性",
+    "visibleText": "有意义的可见文本：{count} 个字符",
+    "headingCounts": "标题层级：H1 {h1} 个，H2 {h2} 个",
+    "csrShell": "检测到客户端渲染空壳",
+    "ssrContent": "原始 HTML 含有服务端内容",
+    "none": "无",
+    "botStatus": {
+      "allow": "允许",
+      "block": "阻止",
+      "unspecified": "未声明"
+    }
   }
 }

@@ -1,7 +1,9 @@
 import { desc, eq, getTableColumns, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { geoAuditReports } from "@/db/schema";
-import type { GeoAuditResult } from "@/lib/geo-audit";
+import type { GeoAuditResult, StoredAuditChecks } from "@/lib/geo-audit";
+import { analyzeJsonLd } from "./jsonld";
+import { parseRobotsTxt } from "./robots";
 import { buildScoreDelta, normalizeDomain, scoreToGrade } from "./scoring";
 import { reportInstant } from "./time";
 
@@ -26,7 +28,13 @@ export async function saveGeoAuditReport(result: GeoAuditResult) {
       score: result.score,
       grade,
       summary: result.issues[0]?.message ?? null,
-      checks: result.issues,
+      checks: {
+        issues: result.issues,
+        breakdown: result.breakdown,
+        crawler: result.crawler ?? parseRobotsTxt(""),
+        jsonLd: result.jsonLd ?? analyzeJsonLd(""),
+        visibility: result.visibility ?? { textLength: 0, h1Count: 0, h2Count: 0, csrShell: false },
+      } satisfies StoredAuditChecks,
       patches: result.patches,
     });
     return { id, domain, ...buildScoreDelta(result.score, prev[0]?.score ?? null) };

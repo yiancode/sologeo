@@ -2,12 +2,12 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import ReportActions from "@/components/geo-audit/report-actions";
 import Share from "@/components/geo-audit/share";
-import { Findings, Summary } from "@/components/geo-audit/summary";
+import { Diagnostics, Findings, Summary } from "@/components/geo-audit/summary";
 import { siteConfig } from "@/config/site.config";
 import { Link } from "@/i18n/navigation";
 import type { AuditIssue } from "@/lib/geo-audit";
 import { getLatestDomainReport, getReportPath, normalizeDomain } from "@/lib/geo-audit/reports";
-import { storedScores } from "@/lib/geo-audit/scoring";
+import { reportChecks, storedScores } from "@/lib/geo-audit/scoring";
 import { formatReportTime } from "@/lib/geo-audit/time";
 import { localizedAlternates } from "@/lib/seo";
 export const dynamic = "force-dynamic";
@@ -71,7 +71,8 @@ export default async function ReportPage({
         </section>
       </main>
     );
-  const issues = report.latest.checks as AuditIssue[];
+  const checkData = reportChecks(report.latest.checks);
+  const issues = checkData.issues as AuditIssue[];
   const safeDomain = normalized;
   const { latest, history } = report;
   return (
@@ -94,7 +95,7 @@ export default async function ReportPage({
         </p>
       </header>
       <Share domain={safeDomain} score={latest.score} publicPage />
-      <Summary score={latest.score} breakdown={storedScores(issues)}>
+      <Summary score={latest.score} breakdown={checkData.breakdown ?? storedScores(issues)}>
         {report.delta !== null && (
           <p className="text-sm">
             {t("previous")} {report.previousScore} → {latest.score} ({report.delta > 0 ? "+" : ""}
@@ -103,6 +104,11 @@ export default async function ReportPage({
         )}
       </Summary>
       <Findings issues={issues} />
+      <Diagnostics
+        crawler={checkData.crawler}
+        jsonLd={checkData.jsonLd}
+        visibility={checkData.visibility}
+      />
       <ReportActions patches={latest.patches as Record<string, unknown>} />
       <section>
         <h2 className="text-xl font-semibold mb-3">{t("history")}</h2>

@@ -5,7 +5,11 @@ import { FAQ } from "@/components/landing/faq";
 import { Features } from "@/components/landing/features";
 import { Hero } from "@/components/landing/hero";
 import { Pricing } from "@/components/landing/pricing";
-import { OrganizationJsonLd, SoftwareApplicationJsonLd } from "@/components/seo/json-ld";
+import {
+  OrganizationJsonLd,
+  SoftwareApplicationJsonLd,
+  WebSiteJsonLd,
+} from "@/components/seo/json-ld";
 import { siteConfig } from "@/config/site.config";
 import { localizedAlternates, localizedUrl } from "@/lib/seo";
 
@@ -46,6 +50,7 @@ export default async function HomePage() {
     <>
       <SoftwareApplicationJsonLd locale={locale} />
       <OrganizationJsonLd locale={locale} />
+      <WebSiteJsonLd locale={locale} />
       <div className="geo-home">
         <Hero />
         <Features />

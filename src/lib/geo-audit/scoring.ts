@@ -64,3 +64,24 @@ export function storedScores(issues: AuditIssue[]): Record<string, number> {
     ])
   );
 }
+
+export function reportChecks(value: unknown): {
+  issues: AuditIssue[];
+  breakdown?: Record<string, number>;
+  crawler?: import("./robots").CrawlerBreakdown;
+  jsonLd?: import("./jsonld").JsonLdAnalysis;
+  visibility?: import("./visibility").HtmlVisibilityAnalysis;
+} {
+  if (Array.isArray(value)) return { issues: value as AuditIssue[] };
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    return {
+      issues: Array.isArray(record.issues) ? (record.issues as AuditIssue[]) : [],
+      breakdown: record.breakdown as Record<string, number> | undefined,
+      crawler: record.crawler as ReturnType<typeof import("./robots").parseRobotsTxt> | undefined,
+      jsonLd: record.jsonLd as import("./jsonld").JsonLdAnalysis | undefined,
+      visibility: record.visibility as import("./visibility").HtmlVisibilityAnalysis | undefined,
+    };
+  }
+  return { issues: [] };
+}

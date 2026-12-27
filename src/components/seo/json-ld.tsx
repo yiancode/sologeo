@@ -71,6 +71,19 @@ export function SoftwareApplicationJsonLd({ locale = "en" }: { locale?: string }
   );
 }
 
+export function WebSiteJsonLd({ locale = "en" }: { locale?: string }) {
+  return (
+    <JsonLd
+      data={{
+        "@type": "WebSite",
+        name: siteConfig.name,
+        url: siteConfig.url,
+        inLanguage: locale,
+      }}
+    />
+  );
+}
+
 /** Only use this for questions that are visible on the same page. */
 export function FaqJsonLd({
   items,

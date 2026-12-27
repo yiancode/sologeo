@@ -1,5 +1,5 @@
 import { index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
-import type { AuditIssue, GeoAuditResult } from "@/lib/geo-audit";
+import type { AuditIssue, GeoAuditResult, StoredAuditChecks } from "@/lib/geo-audit";
 export const geoAuditReports = pgTable(
   "geo_audit_reports",
   {
@@ -9,7 +9,7 @@ export const geoAuditReports = pgTable(
     score: integer("score").notNull(),
     grade: text("grade").notNull(),
     summary: text("summary"),
-    checks: jsonb("checks").$type<AuditIssue[]>().notNull(),
+    checks: jsonb("checks").$type<AuditIssue[] | StoredAuditChecks>().notNull(),
     patches: jsonb("patches").$type<GeoAuditResult["patches"]>().notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },

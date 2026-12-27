@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { scoreAudit } from "./index";
+import { analyzeJsonLd } from "./jsonld";
 import { generatePatches } from "./patches";
 import { checkGeoAuditRateLimit, getClientIp } from "./rate-limit";
 import { assertSafeUrl } from "./ssrf";
@@ -51,6 +52,23 @@ test("GEO rubric awards 100 points and deducts each missing area", () => {
     scoreAudit({ robots: true, sitemap: true, llms: true, jsonld: true, metadata: true }).score,
     100
   );
+});
+
+test("detailed JSON-LD coverage awards two points per satisfied requirement", () => {
+  const jsonLd = analyzeJsonLd(`
+    <script type="application/ld+json">{"@type":"Organization"}</script>
+    <script type="application/ld+json">{"@type":"WebSite"}</script>
+    <script type="application/ld+json">{"@type":"SoftwareApplication"}</script>
+    <script type="application/ld+json">{"@type":"FAQPage"}</script>
+  `);
+  assert.equal(scoreAudit({ jsonLd, metadata: true }).breakdown.structuredData, 20);
+
+  const withoutWebSite = analyzeJsonLd(`
+    <script type="application/ld+json">{"@type":"Organization"}</script>
+    <script type="application/ld+json">{"@type":"SoftwareApplication"}</script>
+    <script type="application/ld+json">{"@type":"FAQPage"}</script>
+  `);
+  assert.equal(scoreAudit({ jsonLd: withoutWebSite, metadata: true }).breakdown.structuredData, 18);
 });
 
 test("getClientIp prefers the first forwarded address and rejects unsafe values", () => {

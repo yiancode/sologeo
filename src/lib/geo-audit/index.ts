@@ -1,12 +1,25 @@
+import { analyzeJsonLd, getJsonLdCoverage, type JsonLdAnalysis } from "./jsonld";
 import { generatePatches } from "./patches";
+import { type CrawlerBreakdown, parseRobotsTxt } from "./robots";
 import { safeFetch } from "./ssrf";
+import { analyzeHtmlVisibility, type HtmlVisibilityAnalysis } from "./visibility";
 export type AuditIssue = { category: string; message: string; deduction: number };
+export type StoredAuditChecks = {
+  issues: AuditIssue[];
+  breakdown: Record<string, number>;
+  crawler?: CrawlerBreakdown;
+  jsonLd?: JsonLdAnalysis;
+  visibility?: HtmlVisibilityAnalysis;
+};
 export type GeoAuditResult = {
   url: string;
   score: number;
   breakdown: Record<string, number>;
   issues: AuditIssue[];
   patches: ReturnType<typeof generatePatches>;
+  crawler?: CrawlerBreakdown;
+  jsonLd?: JsonLdAnalysis;
+  visibility?: HtmlVisibilityAnalysis;
 };
 export function scoreAudit(f: {
   robots?: boolean;
@@ -14,12 +27,48 @@ export function scoreAudit(f: {
   llms?: boolean;
   jsonld?: boolean;
   metadata?: boolean;
+  crawler?: CrawlerBreakdown;
+  jsonLd?: JsonLdAnalysis;
+  visibility?: HtmlVisibilityAnalysis;
 }) {
+  // Legacy callers retain the original 30/25/20/25 rubric exactly. New audits
+  // keep those four dimensions and spend their points on the detailed checks.
+  if (!f.crawler && !f.jsonLd && !f.visibility) {
+    const breakdown = {
+      crawlability: f.robots && f.sitemap ? 30 : f.robots || f.sitemap ? 15 : 0,
+      llms: f.llms ? 25 : 0,
+      structuredData: f.jsonld ? 20 : 0,
+      metadata: f.metadata ? 25 : 0,
+    };
+    return { breakdown, score: Object.values(breakdown).reduce((a, b) => a + b, 0) };
+  }
+  // Detailed weights remain 100 points: crawlability 10+10+10, llms.txt 25,
+  // structured data 12+8, and metadata plus raw HTML visibility 15+10.
+  const crawlerPoints = f.crawler
+    ? Object.values(f.crawler.bots).reduce(
+        (sum, item) => sum + (item.status === "allow" ? 2 : item.status === "unspecified" ? 1 : 0),
+        0
+      )
+    : 0;
+  const structuredPoints = f.jsonLd
+    ? (f.jsonLd.validBlocks > 0 ? 12 : 0) + getJsonLdCoverage(f.jsonLd.types).points
+    : f.jsonld
+      ? 20
+      : 0;
+  const visibilityPoints = f.visibility
+    ? Math.min(
+        10,
+        (f.visibility.textLength >= 300 ? 4 : f.visibility.textLength >= 100 ? 2 : 0) +
+          (f.visibility.h1Count === 1 ? 3 : f.visibility.h1Count > 1 ? 1 : 0) +
+          (f.visibility.h2Count > 0 ? 1 : 0) +
+          (f.visibility.csrShell ? 0 : 2)
+      )
+    : 0;
   const breakdown = {
-    crawlability: f.robots && f.sitemap ? 30 : f.robots || f.sitemap ? 15 : 0,
+    crawlability: (f.robots ? 10 : 0) + (f.sitemap ? 10 : 0) + crawlerPoints,
     llms: f.llms ? 25 : 0,
-    structuredData: f.jsonld ? 20 : 0,
-    metadata: f.metadata ? 25 : 0,
+    structuredData: structuredPoints,
+    metadata: (f.metadata ? 15 : 0) + visibilityPoints,
   };
   return { breakdown, score: Object.values(breakdown).reduce((a, b) => a + b, 0) };
 }
@@ -32,22 +81,17 @@ export async function auditSite(raw: string): Promise<GeoAuditResult> {
     llms = false,
     jsonld = false,
     metadata = false;
+  let crawler: CrawlerBreakdown = parseRobotsTxt(""),
+    jsonLd: JsonLdAnalysis = analyzeJsonLd(""),
+    visibility: HtmlVisibilityAnalysis = { textLength: 0, h1Count: 0, h2Count: 0, csrShell: false };
   try {
     const r = await safeFetch(base.toString());
     html = await r.text();
     metadata =
       /<title[^>]*>[^<]+<\/title>/i.test(html) && /<meta[^>]+name=["']description/i.test(html);
-    const scripts = [
-      ...html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi),
-    ];
-    jsonld = scripts.some((m) => {
-      try {
-        JSON.parse(m[1]);
-        return true;
-      } catch {
-        return false;
-      }
-    });
+    jsonLd = analyzeJsonLd(html);
+    jsonld = jsonLd.validBlocks > 0;
+    visibility = analyzeHtmlVisibility(html);
   } catch {
     issues.push({
       category: "crawlability",
@@ -65,7 +109,10 @@ export async function auditSite(raw: string): Promise<GeoAuditResult> {
       if (r.ok) {
         if (key === "robots") {
           const t = await r.text();
-          robots = /sitemap:/i.test(t) && /GPTBot|Googlebot|Bingbot/i.test(t);
+          crawler = parseRobotsTxt(t);
+          robots =
+            /sitemap:/i.test(t) ||
+            Object.values(crawler.bots).some((item) => item.status !== "unspecified");
         } else if (key === "sitemap") {
           const t = await r.text();
           sitemap = /<loc>/i.test(t);
@@ -73,28 +120,40 @@ export async function auditSite(raw: string): Promise<GeoAuditResult> {
       }
     } catch {}
   }
-  if (!robots)
+  const s = scoreAudit({ robots, sitemap, llms, jsonld, metadata, crawler, jsonLd, visibility });
+  if (s.breakdown.crawlability < 30)
     issues.push({
       category: "crawlability",
-      message: "robots.txt missing Sitemap or crawler rules",
-      deduction: 15,
-    });
-  if (!sitemap)
-    issues.push({
-      category: "crawlability",
-      message: "sitemap.xml unavailable or empty",
-      deduction: 15,
+      message: "robots.txt or sitemap.xml needs attention",
+      deduction: 30 - s.breakdown.crawlability,
     });
   if (!llms)
     issues.push({ category: "llms", message: "llms.txt unavailable or empty", deduction: 25 });
-  if (!jsonld)
+  if (!jsonld || jsonLd.missingTypes.length)
     issues.push({
       category: "structuredData",
-      message: "Missing parseable JSON-LD",
-      deduction: 20,
+      message: !jsonld
+        ? "Missing parseable JSON-LD"
+        : `Missing recommended JSON-LD types: ${jsonLd.missingTypes.join(", ")}`,
+      deduction: 20 - s.breakdown.structuredData,
     });
-  if (!metadata)
-    issues.push({ category: "metadata", message: "Missing title or description", deduction: 25 });
-  const s = scoreAudit({ robots, sitemap, llms, jsonld, metadata });
-  return { url: base.toString(), ...s, issues, patches: generatePatches(base.toString()) };
+  if (!metadata || visibility.csrShell || visibility.textLength < 100 || visibility.h1Count !== 1)
+    issues.push({
+      category: "metadata",
+      message: !metadata
+        ? "Missing title or description"
+        : visibility.csrShell
+          ? "Raw HTML is a client-rendered shell with little indexable text"
+          : "Raw HTML content or heading structure needs attention",
+      deduction: 25 - s.breakdown.metadata,
+    });
+  return {
+    url: base.toString(),
+    ...s,
+    issues,
+    patches: generatePatches(base.toString()),
+    crawler,
+    jsonLd,
+    visibility,
+  };
 }

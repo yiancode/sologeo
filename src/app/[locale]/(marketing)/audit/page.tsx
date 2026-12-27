@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import ReportActions from "@/components/geo-audit/report-actions";
 import Share from "@/components/geo-audit/share";
-import { Findings, Summary } from "@/components/geo-audit/summary";
+import { Diagnostics, Findings, Summary } from "@/components/geo-audit/summary";
 import { Button } from "@/components/ui/button";
 import type { GeoAuditResult } from "@/lib/geo-audit";
 import { normalizeDomain } from "@/lib/geo-audit/scoring";
@@ -97,6 +97,7 @@ function AuditContent() {
         <div className="mt-10 space-y-6">
           <h2 className="break-all text-3xl font-bold">{data.domain}</h2>
           <Summary score={data.score} breakdown={data.breakdown} />
+          <Diagnostics crawler={data.crawler} jsonLd={data.jsonLd} visibility={data.visibility} />
           {data.persisted ? (
             <Share domain={data.domain} score={data.score} />
           ) : (
