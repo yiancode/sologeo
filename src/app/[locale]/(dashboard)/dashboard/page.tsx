@@ -1,23 +1,25 @@
 import { and, desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { GeoWorkspace } from "@/components/dashboard/geo-workspace";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { db } from "@/db";
-import { aiUsageLog } from "@/db/schema/ai";
 import { creditAccount } from "@/db/schema/credits";
 import { subscription } from "@/db/schema/subscriptions";
+import { Link } from "@/i18n/navigation";
 import { auth } from "@/lib/auth";
+import { getUserSiteHistory } from "@/lib/geo-audit/reports";
 import { expireProPasses } from "@/lib/payment/pro-pass";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
   const t = await getTranslations("dashboard");
+  const locale = await getLocale();
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/sign-in");
 
@@ -34,15 +36,10 @@ export default async function DashboardPage() {
     .where(and(eq(subscription.userId, session.user.id), eq(subscription.status, "active")))
     .orderBy(desc(subscription.currentPeriodEnd));
 
-  const recentUsage = await db
-    .select()
-    .from(aiUsageLog)
-    .where(eq(aiUsageLog.userId, session.user.id))
-    .orderBy(desc(aiUsageLog.createdAt))
-    .limit(5);
+  const auditedSites = await getUserSiteHistory(session.user.id);
 
   return (
-    <div className="p-6 max-w-4xl">
+    <div className="mx-auto max-w-6xl p-6">
       <div className="mb-6">
         <h1 className="text-2xl font-bold">{t("welcome", { name: session.user.name })}</h1>
         <p className="text-muted-foreground mt-1">{t("overview")}</p>
@@ -92,38 +89,19 @@ export default async function DashboardPage() {
         </Card>
       </div>
 
+      <GeoWorkspace
+        sites={auditedSites}
+        isPro={Boolean(activeSub)}
+        credits={creditAcc?.balance ?? 0}
+        locale={locale}
+      />
+
       {!activeSub && (
         <div className="flex gap-4 mb-8">
           <Button variant="outline" asChild>
             <Link href="/pricing">{t("upgrade")}</Link>
           </Button>
         </div>
-      )}
-
-      {recentUsage.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">{t("recentUsage")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              {recentUsage.map((log) => (
-                <div
-                  key={log.id}
-                  className="flex items-center justify-between text-sm py-2 border-b last:border-0"
-                >
-                  <div>
-                    <span className="font-medium">{log.model}</span>
-                    <span className="text-muted-foreground ml-2">({log.feature})</span>
-                  </div>
-                  <div className="text-muted-foreground">
-                    -{log.creditsCharged} {t("creditsUnit")}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
       )}
     </div>
   );

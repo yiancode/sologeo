@@ -3,6 +3,13 @@ import { auth } from "@/lib/auth";
 import { auditSite } from "@/lib/geo-audit";
 import { checkGeoAuditRateLimit } from "@/lib/geo-audit/rate-limit";
 import { normalizeDomain, saveGeoAuditReport } from "@/lib/geo-audit/reports";
+
+const normalizeAuditInput = (value: unknown) => {
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim();
+  return /^[a-z][a-z\d+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+};
+
 export async function POST(request: Request) {
   const limit = await checkGeoAuditRateLimit(request.headers);
   if (!limit.result.success)
@@ -12,11 +19,13 @@ export async function POST(request: Request) {
     );
   try {
     const body = await request.json();
-    const parsed = z.object({ url: z.string().url() }).parse(body);
+    const parsed = z
+      .object({ url: z.preprocess(normalizeAuditInput, z.string().url()) })
+      .parse(body);
     const result = await auditSite(parsed.url);
     const session = await auth.api.getSession({ headers: request.headers });
     const domain = normalizeDomain(parsed.url);
-    const saved = await saveGeoAuditReport(result);
+    const saved = await saveGeoAuditReport(result, session?.user.id);
     const patches = session
       ? result.patches
       : (() => {

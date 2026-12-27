@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { GeoAuditResult } from "./index";
 import {
+  aggregateUserSiteHistory,
   buildScoreDelta,
   getLatestDomainReport,
   getReportPath,
@@ -44,6 +45,68 @@ describe("reports", () => {
     assert.deepEqual(buildScoreDelta(80, 60), { previousScore: 60, delta: 20 });
     assert.deepEqual(buildScoreDelta(60, 80), { previousScore: 80, delta: -20 });
     assert.deepEqual(buildScoreDelta(80, 80), { previousScore: 80, delta: 0 });
+  });
+  it("aggregates each user's latest site score and orders sites by latest audit", () => {
+    const rows = [
+      {
+        id: "old-alpha",
+        domain: "alpha.example",
+        url: "https://alpha.example",
+        score: 61,
+        grade: "D",
+        createdAt: "2026-12-20T10:00:00.000Z",
+      },
+      {
+        id: "beta-latest",
+        domain: "beta.example",
+        url: "https://beta.example",
+        score: 88,
+        grade: "B",
+        createdAt: "2026-12-26T12:00:00.000Z",
+      },
+      {
+        id: "alpha-latest",
+        domain: "alpha.example",
+        url: "https://alpha.example",
+        score: 79,
+        grade: "C",
+        createdAt: "2026-12-27T08:30:00.000Z",
+      },
+      {
+        id: "old-beta",
+        domain: "beta.example",
+        url: "https://beta.example",
+        score: 80,
+        grade: "B",
+        createdAt: new Date("2026-12-25T09:00:00.000Z"),
+      },
+      {
+        id: "single",
+        domain: "single.example",
+        url: "https://single.example",
+        score: 94,
+        grade: "A",
+        createdAt: "2026-12-24T09:00:00.000Z",
+      },
+    ];
+
+    assert.deepEqual(aggregateUserSiteHistory(rows), [
+      {
+        ...rows[2],
+        previousScore: 61,
+        delta: 18,
+      },
+      {
+        ...rows[1],
+        previousScore: 80,
+        delta: 8,
+      },
+      {
+        ...rows[4],
+        previousScore: null,
+        delta: null,
+      },
+    ]);
   });
   it("path and fallback", async () => {
     assert.equal(getReportPath("geo.ai80.vip", "en"), "/reports/geo.ai80.vip");

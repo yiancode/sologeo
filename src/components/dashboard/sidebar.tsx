@@ -14,7 +14,6 @@ import {
   X,
 } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { usePathname as useNextPathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -25,6 +24,7 @@ import {
 } from "@/components/organizations/workspace-switcher";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site.config";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 interface SidebarProps {

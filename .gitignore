@@ -44,6 +44,7 @@ next-env.d.ts
 drizzle/*
 !drizzle/0001_geo_audit_reports.sql
 !drizzle/0002_geo_phase2.sql
+!drizzle/0003_geo_dashboard.sql
 
 # velite
 .velite/
