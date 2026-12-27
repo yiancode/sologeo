@@ -41,7 +41,9 @@ yarn-error.log*
 next-env.d.ts
 
 # drizzle
-drizzle/
+drizzle/*
+!drizzle/0001_geo_audit_reports.sql
+!drizzle/0002_geo_phase2.sql
 
 # velite
 .velite/

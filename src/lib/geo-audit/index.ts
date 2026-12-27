@@ -1,7 +1,7 @@
 import { analyzeJsonLd, getJsonLdCoverage, type JsonLdAnalysis } from "./jsonld";
 import { generatePatches } from "./patches";
 import { type CrawlerBreakdown, parseRobotsTxt } from "./robots";
-import { safeFetch } from "./ssrf";
+import { readSafeText, safeFetch } from "./ssrf";
 import { analyzeHtmlVisibility, type HtmlVisibilityAnalysis } from "./visibility";
 export type AuditIssue = { category: string; message: string; deduction: number };
 export type StoredAuditChecks = {
@@ -84,11 +84,22 @@ export async function auditSite(raw: string): Promise<GeoAuditResult> {
   let crawler: CrawlerBreakdown = parseRobotsTxt(""),
     jsonLd: JsonLdAnalysis = analyzeJsonLd(""),
     visibility: HtmlVisibilityAnalysis = { textLength: 0, h1Count: 0, h2Count: 0, csrShell: false };
+  let homepageTitle = "",
+    homepageDescription = "";
   try {
     const r = await safeFetch(base.toString());
-    html = await r.text();
+    html = await readSafeText(r);
     metadata =
       /<title[^>]*>[^<]+<\/title>/i.test(html) && /<meta[^>]+name=["']description/i.test(html);
+    homepageTitle =
+      html
+        .match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]
+        ?.replace(/<[^>]+>/g, "")
+        .trim() ?? "";
+    homepageDescription =
+      html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i)?.[1]?.trim() ??
+      html.match(/<meta[^>]+content=["']([^"']*)["'][^>]+name=["']description["']/i)?.[1]?.trim() ??
+      "";
     jsonLd = analyzeJsonLd(html);
     jsonld = jsonLd.validBlocks > 0;
     visibility = analyzeHtmlVisibility(html);
@@ -108,15 +119,15 @@ export async function auditSite(raw: string): Promise<GeoAuditResult> {
       const r = await safeFetch(new URL(path, base).toString());
       if (r.ok) {
         if (key === "robots") {
-          const t = await r.text();
+          const t = await readSafeText(r);
           crawler = parseRobotsTxt(t);
           robots =
             /sitemap:/i.test(t) ||
             Object.values(crawler.bots).some((item) => item.status !== "unspecified");
         } else if (key === "sitemap") {
-          const t = await r.text();
+          const t = await readSafeText(r);
           sitemap = /<loc>/i.test(t);
-        } else llms = (await r.text()).length > 20;
+        } else llms = (await readSafeText(r)).length > 20;
       }
     } catch {}
   }
@@ -151,7 +162,11 @@ export async function auditSite(raw: string): Promise<GeoAuditResult> {
     url: base.toString(),
     ...s,
     issues,
-    patches: generatePatches(base.toString()),
+    patches: generatePatches(base.toString(), {
+      title: homepageTitle,
+      description: homepageDescription,
+      crawler,
+    }),
     crawler,
     jsonLd,
     visibility,

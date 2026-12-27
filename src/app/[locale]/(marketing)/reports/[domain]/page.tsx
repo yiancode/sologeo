@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import ReportActions from "@/components/geo-audit/report-actions";
@@ -5,6 +6,7 @@ import Share from "@/components/geo-audit/share";
 import { Diagnostics, Findings, Summary } from "@/components/geo-audit/summary";
 import { siteConfig } from "@/config/site.config";
 import { Link } from "@/i18n/navigation";
+import { auth } from "@/lib/auth";
 import type { AuditIssue } from "@/lib/geo-audit";
 import { getLatestDomainReport, getReportPath, normalizeDomain } from "@/lib/geo-audit/reports";
 import { reportChecks, storedScores } from "@/lib/geo-audit/scoring";
@@ -75,6 +77,22 @@ export default async function ReportPage({
   const issues = checkData.issues as AuditIssue[];
   const safeDomain = normalized;
   const { latest, history } = report;
+  const session = await auth.api.getSession({ headers: await headers() });
+  const storedPatches = latest.patches as Record<string, unknown>;
+  const patches = session
+    ? storedPatches
+    : (() => {
+        const category = issues[0]?.category;
+        const key =
+          category === "llms"
+            ? "llms"
+            : category === "structuredData"
+              ? "jsonLd"
+              : category === "metadata"
+                ? "metadata"
+                : "robots";
+        return { [key]: storedPatches[key] };
+      })();
   return (
     <main className="site-width py-16 space-y-8">
       <header>
@@ -109,7 +127,7 @@ export default async function ReportPage({
         jsonLd={checkData.jsonLd}
         visibility={checkData.visibility}
       />
-      <ReportActions patches={latest.patches as Record<string, unknown>} />
+      <ReportActions patches={patches} url={latest.url} />
       <section>
         <h2 className="text-xl font-semibold mb-3">{t("history")}</h2>
         <ul className="space-y-2">

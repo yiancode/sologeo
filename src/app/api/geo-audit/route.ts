@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { auth } from "@/lib/auth";
 import { auditSite } from "@/lib/geo-audit";
 import { checkGeoAuditRateLimit } from "@/lib/geo-audit/rate-limit";
 import { normalizeDomain, saveGeoAuditReport } from "@/lib/geo-audit/reports";
@@ -13,11 +14,27 @@ export async function POST(request: Request) {
     const body = await request.json();
     const parsed = z.object({ url: z.string().url() }).parse(body);
     const result = await auditSite(parsed.url);
+    const session = await auth.api.getSession({ headers: request.headers });
     const domain = normalizeDomain(parsed.url);
     const saved = await saveGeoAuditReport(result);
+    const patches = session
+      ? result.patches
+      : (() => {
+          const category = result.issues[0]?.category;
+          const key =
+            category === "llms"
+              ? "llms"
+              : category === "structuredData"
+                ? "jsonLd"
+                : category === "metadata"
+                  ? "metadata"
+                  : "robots";
+          return { [key]: result.patches[key] };
+        })();
     return Response.json(
       {
         ...result,
+        patches,
         domain,
         reportId: saved?.id ?? null,
         reportUrl: domain ? `/reports/${encodeURIComponent(domain)}` : null,

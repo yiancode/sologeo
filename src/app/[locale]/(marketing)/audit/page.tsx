@@ -2,6 +2,7 @@
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import ProFeatures from "@/components/geo-audit/pro-features";
 import ReportActions from "@/components/geo-audit/report-actions";
 import Share from "@/components/geo-audit/share";
 import { Diagnostics, Findings, Summary } from "@/components/geo-audit/summary";
@@ -104,7 +105,8 @@ function AuditContent() {
             <p>{t("unsaved")}</p>
           )}
           <Findings issues={data.issues} />
-          <ReportActions patches={data.patches} />
+          <ReportActions patches={data.patches} url={data.url} />
+          <ProFeatures url={data.url} />
         </div>
       )}
     </div>

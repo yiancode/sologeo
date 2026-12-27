@@ -4,6 +4,7 @@ import { scoreAudit } from "./index";
 import { analyzeJsonLd } from "./jsonld";
 import { generatePatches } from "./patches";
 import { checkGeoAuditRateLimit, getClientIp } from "./rate-limit";
+import { parseRobotsTxt } from "./robots";
 import { assertSafeUrl } from "./ssrf";
 
 test("scores full rubric", () =>
@@ -89,11 +90,41 @@ test("geo audit rate limit rejects the 21st request with Retry-After", async () 
   assert.equal(last?.headers["X-RateLimit-Limit"], "20");
 });
 
-test("generatePatches uses canonical English paths and localized Chinese paths", () => {
+test("generatePatches only includes universal links by default", () => {
   const p = generatePatches("https://example.com/");
   assert.match(p.llms, /\[Home\]\(https:\/\/example\.com\)/);
-  assert.match(p.llms, /\[Audit\]\(https:\/\/example\.com\/audit\)/);
-  assert.match(p.llms, /https:\/\/example\.com\/zh/);
-  assert.match(p.llms, /https:\/\/example\.com\/zh\/audit/);
+  assert.match(p.llms, /\[Sitemap\]\(https:\/\/example\.com\/sitemap\.xml\)/);
+  assert.doesNotMatch(p.llms, /example\.com\/audit/);
+  assert.doesNotMatch(p.llms, /example\.com\/zh/);
   assert.doesNotMatch(p.llms, /example\.com\/en/);
+});
+
+test("generatePatches includes same-site discovered links only", () => {
+  const p = generatePatches("https://example.com/", {
+    discoveredLinks: ["https://example.com/docs", "https://other.example/docs", "/pricing#plans"],
+  });
+  assert.match(p.llms, /example\.com\/docs/);
+  assert.match(p.llms, /example\.com\/pricing/);
+  assert.doesNotMatch(p.llms, /other\.example/);
+});
+
+test("generatePatches uses audited homepage metadata instead of product metadata", () => {
+  const p = generatePatches("https://audited.example/", {
+    title: "Audited Product",
+    description: "A site-specific description",
+  });
+  assert.match(p.llms, /# Audited Product/);
+  assert.match(p.llmsFull, /A site-specific description/);
+  assert.match(p.jsonLd, /Audited Product/);
+  assert.doesNotMatch(p.llms, /SoloGEO/);
+  assert.doesNotMatch(p.jsonLd, /GEO Audit \+ Fix Patches \+ MCP/);
+});
+
+test("generatePatches recommends allowing blocked AI crawlers", () => {
+  const p = generatePatches("https://audited.example", {
+    crawler: parseRobotsTxt("User-agent: GPTBot\nDisallow: /\n"),
+  });
+  assert.match(p.robots, /User-agent: GPTBot\nAllow: \/\n/);
+  assert.doesNotMatch(p.robots, /User-agent: GPTBot\nDisallow:/);
+  assert.match(p.robots, /GPTBot=block/);
 });

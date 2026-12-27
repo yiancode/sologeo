@@ -5,6 +5,7 @@ export * from "./auth";
 export * from "./coupons";
 export * from "./credits";
 export * from "./geo-audit-reports";
+export * from "./geo-features";
 export * from "./notifications";
 export * from "./organizations";
 export * from "./rate-limits";
