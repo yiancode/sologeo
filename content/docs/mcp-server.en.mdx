@@ -1,6 +1,6 @@
 ---
 title: "Connect an MCP client"
-description: "Configure Streamable HTTP and run a free audit from an agent."
+description: "Configure Streamable HTTP and run GEO audits, Fix Kits, and comparisons from an agent."
 published: true
 section: "User guide"
 order: 6
@@ -10,8 +10,12 @@ order: 6
 2. Select Streamable HTTP and set the endpoint to `https://geo.ai80.vip/api/mcp` (POST).
 3. Set `Authorization: Bearer YOUR_API_KEY` with your secret. Every tool requires the key, including free calls.
 
-## Try these tools
+## Available tools
 
-- `audit_site_geo` takes `{"url":"https://geo.ai80.vip"}`. It returns a score, issues and patches without spending credits or saving history. Use the [public API](/docs/getting-started) to save a report.
-- `generate_llms_txt` accepts an optional URL in the same format. Edit the returned `llms` and `llms_full` drafts before publishing.
-- `get_account_credits` takes `{}` and returns `balance`. Check it before using the metered `generate_completion` tool.
+- `audit_site_geo` takes `{"url":"geo.ai80.vip"}` or a full URL. It returns the upgraded 100-point audit, including the AI crawler matrix, JSON-LD validation, raw HTML visibility checks, tailored patches, and a saved report URL. It is free.
+- `get_geo_fix_patches` takes the same URL and returns the complete tailored Fix Kit for `robots.txt`, `llms.txt`, JSON-LD, metadata, and an AI coding prompt. It is free.
+- `compare_sites_geo` takes `{"target":"example.com","competitors":["one.com","two.com"]}`. It compares 1–3 competitors, saves a shareable result, and costs 15 credits. Failed comparisons refund the hold.
+- `generate_llms_txt` accepts an optional bare domain or full URL. With a URL, it uses the audited page metadata. Edit the returned `llms` and `llms_full` drafts before publishing.
+- `get_account_credits` takes `{}` and returns `balance`. `list_organizations` takes `{}` and returns the authenticated user's workspaces.
+
+The server also keeps the `sologeo://account` and `sologeo://plans` resources. Generic model-listing and text-completion tools are not exposed.

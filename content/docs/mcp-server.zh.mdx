@@ -1,6 +1,6 @@
 ---
 title: "连接 MCP 客户端"
-description: "配置 Streamable HTTP，让智能体调用免费体检工具。"
+description: "配置 Streamable HTTP，让智能体调用 GEO 体检、修复套件和竞品对比。"
 published: true
 section: "使用指南"
 order: 6
@@ -10,8 +10,12 @@ order: 6
 2. 选择 Streamable HTTP，地址填写 `https://geo.ai80.vip/api/mcp`，请求方法为 POST。
 3. 设置请求头 `Authorization: Bearer YOUR_API_KEY`，将占位符换成自己的密钥。所有工具都要验证密钥，免费调用也一样。
 
-## 试用三个工具
+## 可用工具
 
-- `audit_site_geo` 接收 `{"url":"https://geo.ai80.vip"}`，返回分数、问题和补丁。调用不扣积分，也不保存历史。需要保存报告时请用[公开接口](/zh/docs/getting-started)。
-- `generate_llms_txt` 可选填同样格式的网址。发布前请编辑返回的 `llms` 和 `llms_full` 两份草稿。
-- `get_account_credits` 接收 `{}`，返回余额 `balance`。调用按量计费的 `generate_completion` 前，可以先查余额。
+- `audit_site_geo` 接收 `{"url":"geo.ai80.vip"}` 或完整网址，返回升级后的 100 分制审计，包括 AI 爬虫矩阵、JSON-LD 校验、原始 HTML 可见性检查、定制补丁和已保存的报告地址。免费调用。
+- `get_geo_fix_patches` 接收同样的网址，返回 `robots.txt`、`llms.txt`、JSON-LD、元数据补丁和 AI 编码修复提示词组成的完整修复套件。免费调用。
+- `compare_sites_geo` 接收 `{"target":"example.com","competitors":["one.com","two.com"]}`，可比较 1–3 个竞品，保存可分享结果并消耗 15 积分。比较失败会退回预扣积分。
+- `generate_llms_txt` 可选填裸域名或完整网址。提供网址时会使用审计得到的页面元数据。发布前请编辑返回的 `llms` 和 `llms_full` 两份草稿。
+- `get_account_credits` 接收 `{}` 并返回 `balance`。`list_organizations` 接收 `{}` 并返回当前用户所属的工作区。
+
+服务器还提供 `sologeo://account` 和 `sologeo://plans` 资源，不再暴露通用模型列表和文本生成工具。

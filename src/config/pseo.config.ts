@@ -212,9 +212,9 @@ export const useCases: UseCase[] = [
               "Customers create a key in their settings and paste it into their client. Revoking it cuts access immediately.",
           },
           {
-            title: "Agents pay like users",
+            title: "Clear credit behavior",
             description:
-              "Completions requested over MCP are metered and charged to the same credit balance.",
+              "GEO audits, Fix Kits, and llms.txt drafts are free. Competitor comparisons use 15 credits from the same account balance.",
           },
           {
             title: "Works with old and new clients",
@@ -231,7 +231,7 @@ export const useCases: UseCase[] = [
           {
             question: "Which tools are included?",
             answer:
-              "Reading the credit balance, running GEO checks and applying patches and listing workspaces.",
+              "Auditing a site, getting a tailored Fix Kit, generating llms.txt, comparing competitors, reading the credit balance, and listing workspaces.",
           },
           {
             question: "Does it need a long-running server?",
@@ -252,8 +252,9 @@ export const useCases: UseCase[] = [
             description: "客户在设置中创建密钥并粘贴到客户端即可，撤销后立即失效。",
           },
           {
-            title: "智能体与用户同样计费",
-            description: "通过 MCP 发起的生成请求会按用量计费，并从同一积分余额中扣除。",
+            title: "积分规则清晰",
+            description:
+              "GEO 体检、修复套件和 llms.txt 草稿免费，竞品对比从同一账户余额中消耗 15 积分。",
           },
           {
             title: "兼容新旧客户端",
@@ -269,7 +270,8 @@ export const useCases: UseCase[] = [
         faq: [
           {
             question: "内置了哪些工具？",
-            answer: "查询积分余额、运行 GEO 检查并应用补丁以及列出工作区。",
+            answer:
+              "审计网站、获取定制修复套件、生成 llms.txt、比较竞品、查询积分余额和列出工作区。",
           },
           {
             question: "需要常驻服务器吗？",

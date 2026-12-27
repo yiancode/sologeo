@@ -1,6 +1,6 @@
 ---
 title: "积分与计费"
-description: "了解免费体检和按量计费的文本生成。"
+description: "了解免费的 GEO 工具和按量计费的竞品对比。"
 published: true
 section: "使用指南"
 order: 7
@@ -13,4 +13,4 @@ order: 7
 - **Free** 注册时一次性赠送 100 积分，每月不会补发。
 - **Pro** 月付 19 美元或年付 190 美元，每月含 2,000 积分。
 
-通过 MCP 生成文本时，可以用 `list_ai_models` 查看各模型的预估费用。实际扣费取决于所选模型和消耗的 Token 数。升级前可查看[套餐价格](/zh/pricing)。
+通过 MCP 调用 `audit_site_geo`、`get_geo_fix_patches` 和 `generate_llms_txt` 均不扣积分。`compare_sites_geo` 每次完成对比消耗 15 积分，失败时会退回预扣积分。智能体可以先用 `get_account_credits` 查看余额。升级前可查看[套餐价格](/zh/pricing)。

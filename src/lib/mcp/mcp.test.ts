@@ -100,35 +100,52 @@ test("tools/list exposes definitions without implementation details", async () =
     json.result.tools.map((tool: { name: string }) => tool.name),
     [
       "audit_site_geo",
+      "get_geo_fix_patches",
+      "compare_sites_geo",
       "generate_llms_txt",
       "get_account_credits",
-      "list_ai_models",
-      "generate_completion",
       "list_organizations",
     ]
   );
-  const completion = json.result.tools[4];
-  assert.equal(completion.inputSchema.type, "object");
-  assert.deepEqual(completion.inputSchema.required, ["prompt"]);
+  assert.equal(
+    json.result.tools.some((tool: { name: string }) =>
+      ["list_ai_models", "generate_completion"].includes(tool.name)
+    ),
+    false
+  );
+  assert.equal(json.result.tools[2].inputSchema.type, "object");
+  assert.deepEqual(json.result.tools[2].inputSchema.required, ["target", "competitors"]);
   assert.equal("resultType" in json.result, false);
 });
 
-test("tools/call runs tools and reports bad input to the model", async () => {
-  const ok = await legacy("tools/call", { name: "list_ai_models" });
-  assert.equal(ok.json.result.isError, false);
-  assert.ok(ok.json.result.structuredContent.models.length > 0);
-  assert.deepEqual(JSON.parse(ok.json.result.content[0].text), ok.json.result.structuredContent);
+test("tools/call validates and runs the free llms.txt tool", async () => {
+  const result = await legacy("tools/call", { name: "generate_llms_txt" });
+  assert.equal(result.json.result.isError, false);
+  assert.match(result.json.result.structuredContent.llms, /## English/);
+  assert.match(result.json.result.structuredContent.llms_full, /## 中文/);
+  assert.deepEqual(
+    JSON.parse(result.json.result.content[0].text),
+    result.json.result.structuredContent
+  );
+});
 
-  const missing = await legacy("tools/call", { name: "generate_completion", arguments: {} });
-  assert.equal(missing.json.result.isError, true);
-  assert.match(missing.json.result.content[0].text, /Invalid arguments/);
+test("tools/call rejects removed generic AI tools", async () => {
+  for (const name of ["list_ai_models", "generate_completion"]) {
+    const reply = await legacy("tools/call", { name });
+    assert.equal(reply.json.error.code, ErrorCode.InvalidParams);
+  }
+});
 
-  const model = await legacy("tools/call", {
-    name: "generate_completion",
-    arguments: { prompt: "hi", model: "gpt-2" },
+test("tools/call reports invalid GEO input to the model", async () => {
+  const invalid = await legacy("tools/call", {
+    name: "audit_site_geo",
+    arguments: { url: "" },
   });
-  assert.match(model.json.result.content[0].text, /Model not available/);
+  assert.equal(invalid.json.result.isError, true);
+  assert.match(invalid.json.result.content[0].text, /Invalid arguments/);
+});
 
+test("tools/call reports unknown tools as protocol errors", async () => {
   const unknown = await legacy("tools/call", { name: "rm_rf" });
   assert.equal(unknown.json.error.code, ErrorCode.InvalidParams);
 });
@@ -136,6 +153,10 @@ test("tools/call runs tools and reports bad input to the model", async () => {
 test("resources can be listed and read", async () => {
   const list = await legacy("resources/list");
   assert.ok(list.json.result.resources.every((item: object) => !("read" in item)));
+  assert.deepEqual(
+    list.json.result.resources.map((item: { uri: string }) => item.uri),
+    ["sologeo://account", "sologeo://plans"]
+  );
   const read = await legacy("resources/read", { uri: "sologeo://plans" });
   assert.ok(JSON.parse(read.json.result.contents[0].text).plans.length > 0);
   const missing = await legacy("resources/read", { uri: "file:///etc/passwd" });
@@ -150,13 +171,13 @@ test("modern: discover, result type and cache hints", async () => {
   assert.equal(discover.json.result._meta["io.modelcontextprotocol/serverInfo"].name, "sologeo");
   const list = await modern("tools/list");
   assert.equal(list.json.result.cacheScope, "public");
-  const read = await modern("resources/read", { uri: "sologeo://models" });
+  const read = await modern("resources/read", { uri: "sologeo://plans" });
   assert.equal(read.json.result.cacheScope, "private");
   assert.equal((await modern("initialize")).status, 404);
 });
 
 test("modern: headers must match the body", async () => {
-  const call = { name: "list_ai_models" };
+  const call = { name: "generate_llms_txt" };
   for (const headers of [
     { "mcp-name": "get_account_credits" },
     { "mcp-method": "tools/list" },
@@ -166,7 +187,7 @@ test("modern: headers must match the body", async () => {
     assert.equal(reply.status, 400);
     assert.equal(reply.json.error.code, ErrorCode.HeaderMismatch);
   }
-  const encoded = `=?base64?${Buffer.from("list_ai_models").toString("base64")}?=`;
+  const encoded = `=?base64?${Buffer.from("generate_llms_txt").toString("base64")}?=`;
   assert.equal((await modern("tools/call", call, { "mcp-name": encoded })).status, 200);
 });
 
