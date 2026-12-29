@@ -8,6 +8,7 @@ export * from "./geo-audit-reports";
 export * from "./geo-features";
 export * from "./notifications";
 export * from "./organizations";
+export * from "./payments";
 export * from "./rate-limits";
 export * from "./referrals";
 export * from "./subscriptions";

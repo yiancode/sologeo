@@ -64,7 +64,15 @@ export interface ProviderWebhookEvent {
   /** The event proves that the subscription's current period has been paid for */
   periodPaid?: boolean;
   /** A completed one-time purchase */
-  purchase?: { paymentId: string };
+  purchase?: {
+    paymentId: string;
+    checkoutId?: string;
+    orderId?: string;
+    transactionId?: string;
+    productId?: string;
+    planKey?: string;
+    paymentMethod?: string;
+  };
   /** What the customer paid, when the event says so */
   amountCents?: number | null;
   currency?: string | null;
@@ -76,6 +84,8 @@ export interface ProviderWebhookEvent {
     reversalId: string;
     paymentId?: string;
     transactionId?: string;
+    orderId?: string;
+    checkoutId?: string;
     amountCents?: number | null;
     totalPaidCents?: number | null;
     currency?: string | null;

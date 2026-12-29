@@ -5,9 +5,10 @@ import { siteConfig } from "@/config/site.config";
 import { db } from "@/db";
 import { user } from "@/db/schema/auth";
 import { creditTransaction } from "@/db/schema/credits";
-import { subscription } from "@/db/schema/subscriptions";
+import { payments } from "@/db/schema/payments";
 import { webhookLog } from "@/db/schema/webhooks";
 import { addCredits, revokeCredits } from "@/lib/ai/credits";
+import { isInternalEmail } from "@/lib/analytics/internal";
 import { recordAuditEvent } from "@/lib/audit";
 import { createNotification } from "@/lib/notifications";
 import { sendPurchaseSuccessEmail } from "@/mail";
@@ -23,6 +24,7 @@ import {
   revokeProPass,
 } from "./pro-pass";
 import type { PaymentProviderName } from "./provider-names";
+import { processRefund } from "./refund-processor";
 import { buildReversalReferenceId, calculateReversalCredits } from "./reversal";
 import { syncSubscription, trackConversion } from "./sync-subscription";
 import type { ProviderWebhookEvent } from "./types";
@@ -105,12 +107,15 @@ async function handleReversal(
   event: ProviderWebhookEvent,
   reversal: NonNullable<ProviderWebhookEvent["reversal"]>
 ): Promise<boolean> {
+  if (reversal.kind === "refund" && provider === "creem") {
+    await processRefund(provider, event, reversal);
+    return true;
+  }
   let userId = event.metadata?.userId;
   let grantedCredits =
     resolveCreditPackFromMetadata(event.metadata, siteConfig)?.credits ??
     resolveProPassFromMetadata(event.metadata, siteConfig)?.credits ??
     0;
-  // A refunded or disputed pass ends right away; a no-op for any other payment.
   if (reversal.paymentId) await revokeProPass(provider, reversal.paymentId);
   if ((!userId || !grantedCredits) && reversal.paymentId) {
     const [tx] = await db
@@ -125,39 +130,13 @@ async function handleReversal(
       grantedCredits = grantedCredits || tx.amount;
     }
   }
-  let creditsRevoked = 0;
-  let alreadyProcessed = false;
-  if (userId && grantedCredits > 0) {
-    const result = await revokeCredits(
+  if (userId && grantedCredits > 0)
+    await revokeCredits(
       userId,
       calculateReversalCredits(grantedCredits, reversal),
       `${reversal.kind} processed`,
       { referenceId: buildReversalReferenceId(provider, reversal), type: "refund" }
     );
-    creditsRevoked = result.revoked;
-    alreadyProcessed = result.alreadyProcessed;
-  }
-  if (reversal.kind === "dispute" && event.subscriptionId) {
-    await db
-      .update(subscription)
-      .set({ status: "past_due", updatedAt: new Date() })
-      .where(eq(subscription.providerId, event.subscriptionId));
-  }
-  recordAuditEvent({
-    action: reversal.kind === "refund" ? "billing.refund_processed" : "billing.dispute_created",
-    actorId: userId ?? null,
-    targetType: "payment",
-    targetId: reversal.reversalId,
-    metadata: {
-      provider,
-      kind: reversal.kind,
-      reversalId: reversal.reversalId,
-      paymentId: reversal.paymentId,
-      subscriptionId: event.subscriptionId,
-      creditsRevoked,
-      alreadyProcessed,
-    },
-  });
   return true;
 }
 
@@ -185,6 +164,30 @@ async function fulfillProPass(
   if (!buyer) return false;
 
   if (event.customerId) await saveCustomerId(provider, userId, event.customerId);
+
+  if (provider === "creem") {
+    await db
+      .insert(payments)
+      .values({
+        id: nanoid(),
+        userId,
+        provider,
+        creemCheckoutId: purchase.checkoutId ?? purchase.paymentId,
+        creemOrderId: purchase.orderId ?? null,
+        creemTransactionId: purchase.transactionId ?? null,
+        productId: purchase.productId ?? null,
+        planKey: purchase.planKey ?? null,
+        amountCents: event.amountCents ?? 0,
+        currency: (event.currency ?? "USD").toUpperCase(),
+        status: "paid",
+        paymentMethod: purchase.paymentMethod ?? null,
+        isInternal: isInternalEmail(buyer.email),
+        metadata: event.metadata ?? null,
+        paidAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .onConflictDoNothing();
+  }
 
   const { created, period } = await grantProPass({
     provider,

@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { siteConfig } from "@/config/site.config";
+import { recordAnalyticsEvent } from "@/lib/analytics/events";
 import { recordAuditEvent } from "@/lib/audit";
 import { auth } from "@/lib/auth";
 import { OrganizationError, requireOrgRole } from "@/lib/organizations";
@@ -11,7 +12,6 @@ import {
   resolveProPassPriceId,
   resolveSubscriptionPriceId,
 } from "@/lib/payment/checkout-guards";
-
 import { resolvePaymentAppUrl } from "@/lib/payment/http";
 
 /**
@@ -106,6 +106,15 @@ export async function POST(request: NextRequest) {
     } as const;
 
     const gateway = getPaymentProvider(provider);
+    void recordAnalyticsEvent({
+      eventType: "checkout_started",
+      path: "/api/payment/checkout",
+      request,
+      userId: session.user.id,
+      email: session.user.email,
+      locale: typeof locale === "string" ? locale : null,
+      metadata: { type, planKey: String(planKey), provider },
+    });
     const { url } =
       type === "subscription"
         ? await gateway.createSubscriptionCheckout({ ...params, interval: billingInterval })

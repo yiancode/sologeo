@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { recordAnalyticsEvent } from "@/lib/analytics/events";
 import { auth } from "@/lib/auth";
 import { auditSite } from "@/lib/geo-audit";
 import { checkGeoAuditRateLimit } from "@/lib/geo-audit/rate-limit";
@@ -22,10 +23,25 @@ export async function POST(request: Request) {
     const parsed = z
       .object({ url: z.preprocess(normalizeAuditInput, z.string().url()) })
       .parse(body);
-    const result = await auditSite(parsed.url);
     const session = await auth.api.getSession({ headers: request.headers });
+    void recordAnalyticsEvent({
+      eventType: "audit_started",
+      path: "/api/geo-audit",
+      request,
+      userId: session?.user.id,
+      email: session?.user.email,
+    });
+    const result = await auditSite(parsed.url);
     const domain = normalizeDomain(parsed.url);
     const saved = await saveGeoAuditReport(result, session?.user.id);
+    void recordAnalyticsEvent({
+      eventType: "audit_completed",
+      path: "/api/geo-audit",
+      request,
+      userId: session?.user.id,
+      email: session?.user.email,
+      metadata: { domain },
+    });
     const patches = session
       ? result.patches
       : (() => {

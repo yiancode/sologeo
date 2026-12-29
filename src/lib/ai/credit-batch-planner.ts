@@ -37,6 +37,24 @@ export function planBatchDeductions(
   return plan;
 }
 
+/** Plan as much as possible from an explicitly selected set of batches. */
+export function planBatchScopedDeduction(
+  batches: CreditBatchLike[],
+  amount: number
+): PlannedDeduction[] {
+  if (amount <= 0) return [];
+  let left = amount;
+  const plan: PlannedDeduction[] = [];
+  for (const batch of batches) {
+    if (left <= 0) break;
+    if (batch.remaining <= 0) continue;
+    const take = Math.min(batch.remaining, left);
+    plan.push({ batchId: batch.id, amount: take });
+    left -= take;
+  }
+  return plan;
+}
+
 /**
  * Undo part of a deduction. Credits return in reverse order, so what stays spent is still what
  * FIFO would have spent: the earliest-expiring credits.

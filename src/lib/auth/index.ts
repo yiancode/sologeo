@@ -4,6 +4,7 @@ import { admin, genericOAuth } from "better-auth/plugins";
 import { siteConfig } from "@/config/site.config";
 import { db } from "@/db";
 import { addCredits } from "@/lib/ai/credits";
+import { recordAnalyticsEvent } from "@/lib/analytics/events";
 import { recordAuditEvent } from "@/lib/audit";
 import { attributeSignup, rewardReferral } from "@/lib/growth/referrals";
 import { sendResetPasswordEmail, sendVerificationEmail, sendWelcomeEmail } from "@/mail";
@@ -155,6 +156,12 @@ export const authOptions = {
     user: {
       create: {
         after: async (user, context) => {
+          void recordAnalyticsEvent({
+            eventType: "signup",
+            path: "/api/auth",
+            userId: user.id,
+            email: user.email,
+          });
           recordAuditEvent({
             action: "auth.user_created",
             actorId: user.id,

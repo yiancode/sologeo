@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { useEffect } from "react";
 import { siteConfig } from "@/config/site.config";
@@ -14,6 +15,31 @@ export function AnalyticsProvider() {
   const posthogHost = siteConfig.analytics.posthogHost;
   const plausibleDomain = siteConfig.analytics.plausible;
   const { data: session } = useSession();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    if (!pathname || pathname.startsWith("/admin")) return;
+    const payload = {
+      event_type: "pageview",
+      path: pathname,
+      referrer: document.referrer,
+      utm_source: searchParams.get("utm_source"),
+      utm_medium: searchParams.get("utm_medium"),
+      utm_campaign: searchParams.get("utm_campaign"),
+      locale: document.documentElement.lang,
+    };
+    const body = JSON.stringify(payload);
+    if (navigator.sendBeacon)
+      navigator.sendBeacon("/api/analytics/event", new Blob([body], { type: "application/json" }));
+    else
+      fetch("/api/analytics/event", {
+        method: "POST",
+        body,
+        headers: { "content-type": "application/json" },
+        keepalive: true,
+      }).catch(() => {});
+  }, [pathname, searchParams]);
 
   // Identify the logged-in user in PostHog
   useEffect(() => {

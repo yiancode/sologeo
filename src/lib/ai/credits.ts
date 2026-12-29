@@ -6,6 +6,7 @@ import {
   type PlannedDeduction,
   planBatchDeductions,
   planBatchReturns,
+  planBatchScopedDeduction,
 } from "./credit-batch-planner";
 
 export type CreditSource =
@@ -438,6 +439,69 @@ export async function revokeCredits(
     if (isDuplicateReferenceError(error)) return { revoked: 0, alreadyProcessed: true };
     throw error;
   }
+}
+
+/** Revoke only credits from the purchase batches named by the caller. */
+type CreditDbExecutor = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+export async function deductCreditsFromBatch(
+  userId: string,
+  amount: number,
+  referenceId: string,
+  description: string,
+  targetBatchIds: string[],
+  tx?: CreditDbExecutor
+): Promise<{ deducted: number; alreadyProcessed: boolean }> {
+  if (amount <= 0) return { deducted: 0, alreadyProcessed: false };
+  const run = async (dbtx: CreditDbExecutor) => {
+    const [existing] = await dbtx
+      .select({ id: creditTransaction.id })
+      .from(creditTransaction)
+      .where(eq(creditTransaction.referenceId, referenceId))
+      .limit(1);
+    if (existing) return { deducted: 0, alreadyProcessed: true };
+    if (targetBatchIds.length === 0) return { deducted: 0, alreadyProcessed: false };
+    const batches = await dbtx
+      .select()
+      .from(creditBatch)
+      .where(
+        and(
+          eq(creditBatch.userId, userId),
+          gt(creditBatch.remaining, 0),
+          or(...targetBatchIds.map((id) => eq(creditBatch.id, id)))
+        )
+      )
+      .orderBy(asc(creditBatch.createdAt));
+    const plan = planBatchScopedDeduction(batches, amount);
+    const deducted = plan.reduce((sum, item) => sum + item.amount, 0);
+    if (deducted <= 0) return { deducted: 0, alreadyProcessed: false };
+    const [account] = await dbtx
+      .update(creditAccount)
+      .set({ balance: sql`${creditAccount.balance} - ${deducted}`, updatedAt: new Date() })
+      .where(and(eq(creditAccount.userId, userId), gte(creditAccount.balance, deducted)))
+      .returning({ balance: creditAccount.balance });
+    if (!account) throw new Error("Insufficient credits for refund");
+    for (const item of plan) {
+      const updated = await dbtx
+        .update(creditBatch)
+        .set({ remaining: sql`${creditBatch.remaining} - ${item.amount}` })
+        .where(and(eq(creditBatch.id, item.batchId), gte(creditBatch.remaining, item.amount)))
+        .returning({ id: creditBatch.id });
+      if (!updated.length) throw new Error("Concurrent credit update detected");
+    }
+    await dbtx.insert(creditTransaction).values({
+      id: nanoid(),
+      userId,
+      type: "refund",
+      amount: -deducted,
+      balance: account.balance,
+      batchId: plan[0]?.batchId,
+      referenceId,
+      description,
+    });
+    return { deducted, alreadyProcessed: false };
+  };
+  return tx ? run(tx) : db.transaction(run);
 }
 
 /**

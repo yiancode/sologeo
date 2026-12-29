@@ -53,6 +53,10 @@ interface CreemCheckout {
   customer?: Reference;
   subscription?: Reference;
   metadata?: unknown;
+  product?: Reference;
+  payment_method?: string;
+  amount?: number;
+  currency?: string;
 }
 interface CreemRefund {
   id: string;
@@ -104,6 +108,16 @@ const STATUS: Record<string, SubscriptionStatus> = {
 
 function idOf(value: Reference): string | null {
   return typeof value === "string" ? value : (value?.id ?? null);
+}
+function fieldId(obj: unknown, key: string): string | undefined {
+  if (!obj || typeof obj !== "object") return undefined;
+  const v = (obj as Record<string, unknown>)[key];
+  if (typeof v === "string") return v;
+  if (typeof v === "object" && v !== null) {
+    const id = (v as Record<string, unknown>).id;
+    return typeof id === "string" ? id : undefined;
+  }
+  return undefined;
 }
 
 /**
@@ -194,10 +208,19 @@ export class CreemProvider implements PaymentProvider {
         metadata: normalizeMetadata(checkout.metadata),
         subscriptionId,
         periodPaid: subscriptionId !== undefined && checkout.order?.status === "paid",
-        amountCents: checkout.order?.amount_paid,
-        currency: checkout.order?.currency,
+        amountCents: checkout.order?.amount_paid ?? checkout.amount,
+        currency: (checkout.order?.currency ?? checkout.currency)?.toUpperCase(),
         ...(!subscriptionId &&
-          checkout.order?.status === "paid" && { purchase: { paymentId: checkout.id } }),
+          checkout.order?.status === "paid" && {
+            purchase: {
+              paymentId: checkout.id,
+              checkoutId: checkout.id,
+              orderId: checkout.order?.id,
+              productId: idOf(checkout.product) ?? undefined,
+              planKey: normalizeMetadata(checkout.metadata).planKey,
+              paymentMethod: checkout.payment_method,
+            },
+          }),
       };
     }
 
@@ -238,9 +261,11 @@ export class CreemProvider implements PaymentProvider {
         currency,
         reversal: {
           kind: isRefund ? "refund" : "dispute",
-          reversalId: obj.id,
-          paymentId: idOf(obj.checkout) ?? undefined,
+          reversalId: (obj as CreemRefund).id,
+          paymentId: idOf(obj.checkout) ?? idOf(obj.order) ?? undefined,
           transactionId: idOf(obj.transaction) ?? undefined,
+          orderId: fieldId(obj, "order_id") ?? fieldId(obj.order, "id"),
+          checkoutId: fieldId(obj, "checkout_id") ?? fieldId(obj.checkout, "id"),
           amountCents,
           totalPaidCents: obj.transaction?.amount_paid ?? obj.order?.amount_paid ?? null,
           currency,
