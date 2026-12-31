@@ -74,7 +74,7 @@ interface CreemRefund {
   };
   subscription?: Reference & { metadata?: unknown };
   checkout?: Reference & { metadata?: unknown };
-  order?: { id: string; amount_paid?: number; currency?: string };
+  order?: { id: string; amount_paid?: number; currency?: string } | string;
   customer?: Reference;
 }
 interface CreemDispute {
@@ -91,7 +91,7 @@ interface CreemDispute {
   };
   subscription?: Reference & { metadata?: unknown };
   checkout?: Reference & { metadata?: unknown };
-  order?: { id: string; amount_paid?: number; currency?: string };
+  order?: { id: string; amount_paid?: number; currency?: string } | string;
   customer?: Reference;
 }
 
@@ -252,6 +252,7 @@ export class CreemProvider implements PaymentProvider {
       const currency = isRefund
         ? (obj as CreemRefund).refund_currency
         : (obj as CreemDispute).currency;
+      const order = typeof obj.order === "object" ? obj.order : undefined;
       return {
         ...base,
         customerId: idOf(obj.customer) ?? idOf(obj.transaction?.customer),
@@ -264,10 +265,13 @@ export class CreemProvider implements PaymentProvider {
           reversalId: (obj as CreemRefund).id,
           paymentId: idOf(obj.checkout) ?? idOf(obj.order) ?? undefined,
           transactionId: idOf(obj.transaction) ?? undefined,
-          orderId: fieldId(obj, "order_id") ?? fieldId(obj.order, "id"),
+          orderId:
+            fieldId(obj, "order_id") ??
+            fieldId(obj.order, "id") ??
+            (typeof obj.order === "string" ? obj.order : undefined),
           checkoutId: fieldId(obj, "checkout_id") ?? fieldId(obj.checkout, "id"),
           amountCents,
-          totalPaidCents: obj.transaction?.amount_paid ?? obj.order?.amount_paid ?? null,
+          totalPaidCents: obj.transaction?.amount_paid ?? order?.amount_paid ?? null,
           currency,
           reason: isRefund ? ((obj as CreemRefund).reason ?? null) : null,
         },

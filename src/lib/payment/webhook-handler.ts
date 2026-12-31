@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { NextResponse } from "next/server";
 import { siteConfig } from "@/config/site.config";
@@ -24,7 +24,7 @@ import {
   revokeProPass,
 } from "./pro-pass";
 import type { PaymentProviderName } from "./provider-names";
-import { processRefund } from "./refund-processor";
+import { applyPendingReversals, processRefund } from "./refund-processor";
 import { buildReversalReferenceId, calculateReversalCredits } from "./reversal";
 import { syncSubscription, trackConversion } from "./sync-subscription";
 import type { ProviderWebhookEvent } from "./types";
@@ -36,6 +36,113 @@ import {
 import { resolveCreditPackFromMetadata } from "./webhook-guards";
 
 const MAX_LOGGED_PAYLOAD = 8000;
+
+function paymentIdentifiers(purchase: NonNullable<ProviderWebhookEvent["purchase"]>) {
+  return {
+    checkoutId: purchase.checkoutId ?? purchase.paymentId,
+    orderId: purchase.orderId ?? null,
+    transactionId: purchase.transactionId ?? null,
+  };
+}
+
+/** Upsert one Creem purchase row and fold any order/transaction-only pending rows into it. */
+async function upsertCreemPayment(
+  userId: string,
+  buyerEmail: string,
+  event: ProviderWebhookEvent,
+  purchase: NonNullable<ProviderWebhookEvent["purchase"]>
+): Promise<void> {
+  const { checkoutId, orderId, transactionId } = paymentIdentifiers(purchase);
+  if (!checkoutId && !orderId && !transactionId) return;
+  await db.transaction(async (tx) => {
+    const lockId = orderId ?? checkoutId ?? transactionId;
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`creem:${lockId}`}))`);
+    const ids = [checkoutId, orderId, transactionId].filter(Boolean) as string[];
+    const matches = await tx
+      .select()
+      .from(payments)
+      .where(
+        and(
+          eq(payments.provider, "creem"),
+          or(
+            ...ids.flatMap((id) => [
+              eq(payments.creemCheckoutId, id),
+              eq(payments.creemOrderId, id),
+              eq(payments.creemTransactionId, id),
+            ])
+          )
+        )
+      );
+    const canonical =
+      matches.find((row) => checkoutId && row.creemCheckoutId === checkoutId) ?? matches[0];
+    const pending = matches.flatMap((row) => {
+      const metadata =
+        row.metadata && typeof row.metadata === "object"
+          ? (row.metadata as Record<string, unknown>)
+          : {};
+      return Array.isArray(metadata.pendingReversals) ? metadata.pendingReversals : [];
+    });
+    const uniquePending = pending.filter(
+      (item, index, all) =>
+        item &&
+        typeof item === "object" &&
+        all.findIndex(
+          (candidate) =>
+            candidate &&
+            typeof candidate === "object" &&
+            (candidate as Record<string, unknown>).reversalId ===
+              (item as Record<string, unknown>).reversalId
+        ) === index
+    );
+    const baseMetadata =
+      canonical?.metadata && typeof canonical.metadata === "object"
+        ? (canonical.metadata as Record<string, unknown>)
+        : {};
+    const metadata = {
+      ...baseMetadata,
+      ...(event.metadata ?? {}),
+      ...(uniquePending.length ? { pendingReversals: uniquePending } : {}),
+    };
+    const values = {
+      userId,
+      creemCheckoutId: checkoutId ?? null,
+      creemOrderId: orderId,
+      creemTransactionId: transactionId,
+      productId: purchase.productId ?? null,
+      planKey: purchase.planKey ?? null,
+      amountCents: event.amountCents ?? 0,
+      currency: (event.currency ?? "USD").toUpperCase(),
+      paymentMethod: purchase.paymentMethod ?? null,
+      isInternal: isInternalEmail(buyerEmail),
+      paidAt: new Date(),
+      updatedAt: new Date(),
+    };
+    let canonicalId = canonical?.id;
+    if (canonical) {
+      await tx
+        .update(payments)
+        .set({
+          ...values,
+          status: canonical.status === "refund_pending" ? "paid" : canonical.status,
+          metadata,
+        })
+        .where(eq(payments.id, canonical.id));
+    } else {
+      canonicalId = nanoid();
+      await tx.insert(payments).values({
+        id: canonicalId,
+        provider: "creem",
+        ...values,
+        status: "paid",
+        metadata: event.metadata ?? null,
+      });
+    }
+    const duplicateIds = matches
+      .filter((row) => row.id !== canonicalId && row.status === "refund_pending")
+      .map((row) => row.id);
+    if (duplicateIds.length) await tx.delete(payments).where(inArray(payments.id, duplicateIds));
+  });
+}
 
 /**
  * Receive a webhook from any gateway: verify, deduplicate, apply, log.
@@ -116,13 +223,53 @@ async function handleReversal(
     resolveCreditPackFromMetadata(event.metadata, siteConfig)?.credits ??
     resolveProPassFromMetadata(event.metadata, siteConfig)?.credits ??
     0;
-  if (reversal.paymentId) await revokeProPass(provider, reversal.paymentId);
-  if ((!userId || !grantedCredits) && reversal.paymentId) {
+  const reversalIds = Array.from(
+    new Set(
+      [reversal.checkoutId, reversal.orderId, reversal.transactionId, reversal.paymentId].filter(
+        Boolean
+      ) as string[]
+    )
+  );
+  const [payment] = reversalIds.length
+    ? await db
+        .select({
+          checkoutId: payments.creemCheckoutId,
+          orderId: payments.creemOrderId,
+          transactionId: payments.creemTransactionId,
+        })
+        .from(payments)
+        .where(
+          and(
+            eq(payments.provider, provider),
+            or(
+              ...reversalIds.flatMap((id) => [
+                eq(payments.creemCheckoutId, id),
+                eq(payments.creemOrderId, id),
+                eq(payments.creemTransactionId, id),
+              ])
+            )
+          )
+        )
+        .limit(1)
+    : [];
+  const creditIds = Array.from(
+    new Set(
+      [...reversalIds, payment?.checkoutId, payment?.orderId, payment?.transactionId].filter(
+        Boolean
+      ) as string[]
+    )
+  );
+  for (const id of creditIds) await revokeProPass(provider, id);
+  if ((!userId || !grantedCredits) && creditIds.length) {
     const [tx] = await db
       .select({ userId: creditTransaction.userId, amount: creditTransaction.amount })
       .from(creditTransaction)
       .where(
-        eq(creditTransaction.referenceId, `${provider}:checkout:${reversal.paymentId}:credits`)
+        or(
+          ...creditIds.map((id) =>
+            eq(creditTransaction.referenceId, `${provider}:checkout:${id}:credits`)
+          )
+        )
       )
       .limit(1);
     if (tx) {
@@ -166,27 +313,7 @@ async function fulfillProPass(
   if (event.customerId) await saveCustomerId(provider, userId, event.customerId);
 
   if (provider === "creem") {
-    await db
-      .insert(payments)
-      .values({
-        id: nanoid(),
-        userId,
-        provider,
-        creemCheckoutId: purchase.checkoutId ?? purchase.paymentId,
-        creemOrderId: purchase.orderId ?? null,
-        creemTransactionId: purchase.transactionId ?? null,
-        productId: purchase.productId ?? null,
-        planKey: purchase.planKey ?? null,
-        amountCents: event.amountCents ?? 0,
-        currency: (event.currency ?? "USD").toUpperCase(),
-        status: "paid",
-        paymentMethod: purchase.paymentMethod ?? null,
-        isInternal: isInternalEmail(buyer.email),
-        metadata: event.metadata ?? null,
-        paidAt: new Date(),
-        updatedAt: new Date(),
-      })
-      .onConflictDoNothing();
+    await upsertCreemPayment(userId, buyer.email, event, purchase);
   }
 
   const { created, period } = await grantProPass({
@@ -207,6 +334,11 @@ async function fulfillProPass(
       referenceId: proPassCreditReference(provider, purchase.paymentId),
     }
   );
+  await applyPendingReversals(provider, [
+    purchase.checkoutId ?? purchase.paymentId,
+    purchase.orderId ?? "",
+    purchase.transactionId ?? "",
+  ]);
   if (!created && !added) return true;
 
   if (added) {
@@ -272,6 +404,10 @@ async function fulfillPurchase(
 
   if (event.customerId) await saveCustomerId(provider, userId, event.customerId);
 
+  if (provider === "creem") {
+    await upsertCreemPayment(userId, buyer.email, event, purchase);
+  }
+
   const added = await addCredits(
     userId,
     pack.credits,
@@ -282,6 +418,11 @@ async function fulfillPurchase(
       referenceId: `${provider}:checkout:${purchase.paymentId}:credits`,
     }
   );
+  await applyPendingReversals(provider, [
+    purchase.checkoutId ?? purchase.paymentId,
+    purchase.orderId ?? "",
+    purchase.transactionId ?? "",
+  ]);
   if (!added) return true;
 
   await trackConversion(userId, {

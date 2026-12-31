@@ -7,8 +7,10 @@ import {
   getLatestDomainReport,
   getReportPath,
   normalizeDomain,
+  reportChecks,
   saveGeoAuditReport,
   scoreToGrade,
+  storedScores,
 } from "./reports";
 
 describe("reports", () => {
@@ -45,6 +47,31 @@ describe("reports", () => {
     assert.deepEqual(buildScoreDelta(80, 60), { previousScore: 60, delta: 20 });
     assert.deepEqual(buildScoreDelta(60, 80), { previousScore: 80, delta: -20 });
     assert.deepEqual(buildScoreDelta(80, 80), { previousScore: 80, delta: 0 });
+  });
+  it("normalizes stored checks in both legacy and current shapes", () => {
+    const issue = { category: "llms", message: "Missing llms.txt", deduction: 25 };
+    assert.deepEqual(reportChecks([issue]), { issues: [issue] });
+    assert.deepEqual(reportChecks({ issues: [issue], breakdown: { llms: 0 } }), {
+      issues: [issue],
+      breakdown: { llms: 0 },
+      crawler: undefined,
+      jsonLd: undefined,
+      visibility: undefined,
+    });
+    assert.deepEqual(reportChecks(null), { issues: [] });
+    assert.deepEqual(reportChecks({ issues: [null, { category: "llms" }, "garbage", issue] }), {
+      issues: [issue],
+      breakdown: undefined,
+      crawler: undefined,
+      jsonLd: undefined,
+      visibility: undefined,
+    });
+    assert.deepEqual(storedScores({ nope: true }), {
+      crawlability: 30,
+      llms: 25,
+      structuredData: 20,
+      metadata: 25,
+    });
   });
   it("aggregates each user's latest site score and orders sites by latest audit", () => {
     const rows = [

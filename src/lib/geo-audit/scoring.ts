@@ -53,7 +53,21 @@ export const categories = [
   ["structuredData", 20],
   ["metadata", 25],
 ] as const;
-export function storedScores(issues: AuditIssue[]): Record<string, number> {
+function validAuditIssues(value: unknown): AuditIssue[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is AuditIssue => {
+    if (!item || typeof item !== "object") return false;
+    const issue = item as Record<string, unknown>;
+    return (
+      typeof issue.category === "string" &&
+      typeof issue.message === "string" &&
+      Number.isFinite(issue.deduction)
+    );
+  });
+}
+
+export function storedScores(value: unknown): Record<string, number> {
+  const issues = validAuditIssues(value);
   return Object.fromEntries(
     categories.map(([key, max]) => [
       key,
@@ -72,11 +86,11 @@ export function reportChecks(value: unknown): {
   jsonLd?: import("./jsonld").JsonLdAnalysis;
   visibility?: import("./visibility").HtmlVisibilityAnalysis;
 } {
-  if (Array.isArray(value)) return { issues: value as AuditIssue[] };
+  if (Array.isArray(value)) return { issues: validAuditIssues(value) };
   if (value && typeof value === "object") {
     const record = value as Record<string, unknown>;
     return {
-      issues: Array.isArray(record.issues) ? (record.issues as AuditIssue[]) : [],
+      issues: validAuditIssues(record.issues),
       breakdown: record.breakdown as Record<string, number> | undefined,
       crawler: record.crawler as ReturnType<typeof import("./robots").parseRobotsTxt> | undefined,
       jsonLd: record.jsonLd as import("./jsonld").JsonLdAnalysis | undefined,

@@ -47,7 +47,8 @@ export async function getAdminDashboard(scope: "external" | "all" = "external") 
     (e) => scope === "all" || (!e.isInternal && includeUser(e.userId))
   );
   const filteredPaid = paid.filter(
-    (p) => scope === "all" || (!p.isInternal && includeUser(p.userId))
+    (p) =>
+      p.status !== "refund_pending" && (scope === "all" || (!p.isInternal && includeUser(p.userId)))
   );
   const filteredAudits = audits.filter((a) => includeUser(a.userId));
   const filteredDeep = deepScans.filter((a) => includeUser(a.userId));

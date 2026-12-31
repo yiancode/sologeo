@@ -1,4 +1,4 @@
-import { and, eq, like, lte } from "drizzle-orm";
+import { and, eq, like, lte, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { siteConfig } from "@/config/site.config";
 import { db } from "@/db";
@@ -83,6 +83,8 @@ export async function grantProPass(
   const now = input.now ?? new Date();
 
   return db.transaction(async (tx) => {
+    // Serialize pass creation per user even when no subscription row exists yet.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${input.userId}))`);
     const rows = await tx
       .select()
       .from(subscription)

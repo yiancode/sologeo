@@ -1,9 +1,9 @@
 import { ImageResponse } from "next/og";
-import type { AuditIssue } from "@/lib/geo-audit";
 import {
   categories,
   getLatestDomainReport,
   normalizeDomain,
+  reportChecks,
   storedScores,
 } from "@/lib/geo-audit/reports";
 
@@ -18,7 +18,7 @@ const labels = {
 export async function GET(request: Request) {
   const domain = normalizeDomain(new URL(request.url).searchParams.get("domain") ?? "");
   const latest = domain ? (await getLatestDomainReport(domain, 1))?.latest : null;
-  const issues = (latest?.checks ?? []) as AuditIssue[];
+  const issues = reportChecks(latest?.checks).issues;
   const scores = storedScores(issues);
   const color = latest?.grade === "A" ? mint : latest?.grade === "F" ? "#fca5a5" : "#fcd34d";
   const name =
