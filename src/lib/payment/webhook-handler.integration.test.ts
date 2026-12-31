@@ -223,6 +223,11 @@ test(
       "refund.created",
       refund(checkoutId, orderId, `rf_${nanoid()}`, 1900, userId)
     );
+    const [snapshot] = await db
+      .select()
+      .from(payments)
+      .where(eq(payments.creemCheckoutId, checkoutId));
+    assert.ok(snapshot);
     const redelivery = await send(
       `evt_${nanoid()}`,
       "checkout.completed",
@@ -238,8 +243,35 @@ test(
       .select()
       .from(payments)
       .where(eq(payments.creemCheckoutId, checkoutId));
-    assert.equal(payment?.status, "refunded");
-    assert.equal(payment?.refundedAmountCents, 1900);
+    assert.deepEqual(payment, snapshot);
+  }
+);
+
+test(
+  "a paid pass stays identical when checkout.completed is redelivered with a new event id",
+  { skip: !shouldRun },
+  async (t) => {
+    const { userId, send } = await setup(t);
+    const checkoutId = `chk_${nanoid()}`;
+    const orderId = `${checkoutId}_order`;
+    await send(`evt_${nanoid()}`, "checkout.completed", checkout(userId, checkoutId, orderId));
+    const [snapshot] = await db
+      .select()
+      .from(payments)
+      .where(eq(payments.creemCheckoutId, checkoutId));
+    assert.ok(snapshot);
+
+    const redelivery = await send(
+      `evt_${nanoid()}`,
+      "checkout.completed",
+      checkout(userId, checkoutId, orderId)
+    );
+    assert.equal(redelivery.status, 200);
+    const [payment] = await db
+      .select()
+      .from(payments)
+      .where(eq(payments.creemCheckoutId, checkoutId));
+    assert.deepEqual(payment, snapshot);
   }
 );
 

@@ -105,9 +105,9 @@ async function upsertCreemPayment(
     };
     const values = {
       userId,
-      creemCheckoutId: checkoutId ?? null,
-      creemOrderId: orderId,
-      creemTransactionId: transactionId,
+      creemCheckoutId: canonical?.creemCheckoutId ?? checkoutId ?? null,
+      creemOrderId: canonical?.creemOrderId ?? orderId,
+      creemTransactionId: canonical?.creemTransactionId ?? transactionId,
       productId: purchase.productId ?? null,
       planKey: purchase.planKey ?? null,
       amountCents: event.amountCents ?? 0,
@@ -119,14 +119,34 @@ async function upsertCreemPayment(
     };
     let canonicalId = canonical?.id;
     if (canonical) {
-      await tx
-        .update(payments)
-        .set({
-          ...values,
-          status: canonical.status === "refund_pending" ? "paid" : canonical.status,
-          metadata,
-        })
-        .where(eq(payments.id, canonical.id));
+      if (canonical.status === "refund_pending") {
+        await tx
+          .update(payments)
+          .set({
+            ...values,
+            status: "paid",
+            metadata,
+          })
+          .where(eq(payments.id, canonical.id));
+      } else {
+        const identifierUpdates: {
+          creemCheckoutId?: string;
+          creemOrderId?: string;
+          creemTransactionId?: string;
+        } = {};
+        if (canonical.creemCheckoutId === null && checkoutId) {
+          identifierUpdates.creemCheckoutId = checkoutId;
+        }
+        if (canonical.creemOrderId === null && orderId) {
+          identifierUpdates.creemOrderId = orderId;
+        }
+        if (canonical.creemTransactionId === null && transactionId) {
+          identifierUpdates.creemTransactionId = transactionId;
+        }
+        if (Object.keys(identifierUpdates).length) {
+          await tx.update(payments).set(identifierUpdates).where(eq(payments.id, canonical.id));
+        }
+      }
     } else {
       canonicalId = nanoid();
       await tx.insert(payments).values({
