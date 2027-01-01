@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { db } from "@/db";
 import { geoComparisons } from "@/db/schema";
 import type { ComparisonGap, GeoComparison } from "@/lib/geo-audit/compare";
+import { formatJsonLdTypes } from "@/lib/geo-audit/jsonld";
 
 type CompareView = GeoComparison & { id: string };
 function gapText(
@@ -134,10 +135,10 @@ export default async function CompareReportPage({
                 ))}
               </tr>
               <tr className="border-t">
-                <td className="p-2">{t("jsonLdTypes")}</td>
+                <td className="p-2">{t("jsonLdDetails")}</td>
                 {[data.target, ...data.competitors].map((audit) => (
                   <td className="p-2" key={audit.url}>
-                    {audit.jsonLd?.types?.join(", ") || t("none")}
+                    {formatJsonLdTypes(t, audit.jsonLd?.types)}
                   </td>
                 ))}
               </tr>

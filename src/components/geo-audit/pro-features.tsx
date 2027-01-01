@@ -36,7 +36,9 @@ export default function ProFeatures({ url }: { url: string }) {
               ? t("insufficientCreditsError")
               : code === "CREDIT_SERVICE_UNAVAILABLE"
                 ? t("creditServiceUnavailableError")
-                : t("featureFailed");
+                : code === "HOMEPAGE_FETCH_FAILED"
+                  ? t("homepageFetchError")
+                  : t("featureFailed");
         const error = new Error(message);
         error.name = code || "FeatureError";
         throw error;

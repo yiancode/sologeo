@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { AuditIssue } from "@/lib/geo-audit";
-import type { JsonLdAnalysis } from "@/lib/geo-audit/jsonld";
+import { formatJsonLdTypes, type JsonLdAnalysis } from "@/lib/geo-audit/jsonld";
 import { type CrawlerBreakdown, GEO_BOTS, type GeoBot } from "@/lib/geo-audit/robots";
 import { categories, scoreToGrade } from "@/lib/geo-audit/scoring";
 import type { HtmlVisibilityAnalysis } from "@/lib/geo-audit/visibility";
@@ -124,11 +124,7 @@ export function Diagnostics({
               <p>
                 {t("jsonLdBlocks", { valid: jsonLd.validBlocks, invalid: jsonLd.invalidBlocks })}
               </p>
-              <p>
-                {t("jsonLdTypes", {
-                  types: jsonLd.types.length ? jsonLd.types.join(", ") : t("none"),
-                })}
-              </p>
+              <p>{formatJsonLdTypes(t, jsonLd.types)}</p>
               {jsonLd.missingTypes.length > 0 && (
                 <p className="text-muted-foreground">
                   {t("jsonLdMissing", { types: jsonLd.missingTypes.join(", ") })}

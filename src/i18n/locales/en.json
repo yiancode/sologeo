@@ -190,6 +190,7 @@
     "actionFailed": "The action could not be completed.",
     "unauthorizedError": "Please sign in to use this feature.",
     "insufficientCreditsError": "You do not have enough credits for this feature.",
+    "homepageFetchError": "We couldn’t fetch the target or a competitor’s homepage. No credits were charged. Check the URLs and try again.",
     "creditServiceUnavailableError": "Credits are temporarily unavailable. Please try again later.",
     "invalidInputError": "Enter a valid website address.",
     "signInCta": "Sign in",
@@ -777,6 +778,7 @@
     "buyCreditsCta": "Buy credits",
     "unauthorizedError": "Please sign in to use this feature.",
     "insufficientCreditsError": "You do not have enough credits for this feature.",
+    "homepageFetchError": "We couldn’t fetch the target or a competitor’s homepage. No credits were charged. Check the URLs and try again.",
     "creditServiceUnavailableError": "Credits are temporarily unavailable. Please try again later."
   }
 }

@@ -18,6 +18,13 @@ export type JsonLdAnalysis = {
   missingTypes: string[];
 };
 
+export function formatJsonLdTypes(
+  t: (key: "jsonLdTypes" | "none", values?: { types: string }) => string,
+  types?: readonly string[]
+) {
+  return t("jsonLdTypes", { types: types?.join(", ") || t("none") });
+}
+
 export function getJsonLdCoverage(types: readonly string[]) {
   const typeSet = new Set(types);
   const organization = typeSet.has("Organization");

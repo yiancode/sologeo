@@ -3,7 +3,7 @@ import { siteConfig } from "@/config/site.config";
 import { db } from "@/db";
 import { geoComparisons } from "@/db/schema";
 import { type CreditHold, getBalance, holdCredits, settleCredits } from "@/lib/ai/credits";
-import { auditSite } from "@/lib/geo-audit";
+import { auditSite, HomepageFetchError } from "@/lib/geo-audit";
 import { GEO_COMPARE_COST, runComparison } from "@/lib/geo-audit/compare";
 import { generateFixKit } from "@/lib/geo-audit/fix-kit";
 import { generatePatches } from "@/lib/geo-audit/patches";
@@ -118,12 +118,7 @@ export const mcpServer: McpServer<McpContext> = {
         }
         let charged = false;
         try {
-          const result = await Promise.race([
-            runComparison(normalizedTarget, normalizedCompetitors),
-            new Promise<never>((_, reject) =>
-              setTimeout(() => reject(new Error("Comparison timed out")), 60_000)
-            ),
-          ]);
+          const result = await runComparison(normalizedTarget, normalizedCompetitors);
           const id = crypto.randomUUID();
           if (process.env.DATABASE_URL)
             await db.insert(geoComparisons).values({
@@ -142,6 +137,8 @@ export const mcpServer: McpServer<McpContext> = {
           };
         } catch (error) {
           if (!charged) await settleCredits(hold, 0, "Refund for failed GEO comparison");
+          if (error instanceof HomepageFetchError)
+            throw new ToolError(`${error.message} No credits were charged.`);
           if (error instanceof ToolError) throw error;
           throw new ToolError("Comparison failed. The 15 credits were refunded.");
         }

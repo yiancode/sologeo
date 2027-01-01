@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { analyzeJsonLd } from "./jsonld";
+import { createTranslator } from "next-intl";
+import en from "@/i18n/locales/en.json";
+import zh from "@/i18n/locales/zh.json";
+import { analyzeJsonLd, formatJsonLdTypes } from "./jsonld";
 
 test("JSON-LD parser counts valid and invalid blocks and reads graph types", () => {
   const result = analyzeJsonLd(`
@@ -37,4 +40,14 @@ test("JSON-LD reports one primary entity recommendation instead of every option"
   assert.deepEqual(result.missingTypes, [
     "SoftwareApplication/WebApplication/Product/Service/LocalBusiness/Article/BlogPosting",
   ]);
+});
+
+test("saved JSON-LD types are interpolated in both report locales", () => {
+  const types = ["Organization", "WebSite"];
+  const english = createTranslator({ locale: "en", messages: en.audit });
+  const chinese = createTranslator({ locale: "zh", messages: zh.audit });
+  assert.equal(formatJsonLdTypes(english, types), "Detected types: Organization, WebSite");
+  assert.equal(formatJsonLdTypes(chinese, types), "检测到的类型：Organization, WebSite");
+  assert.equal(formatJsonLdTypes(english, []), "Detected types: none");
+  assert.equal(formatJsonLdTypes(chinese, undefined), "检测到的类型：无");
 });

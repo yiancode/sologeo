@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { geoComparisons } from "@/db/schema";
 import { type CreditHold, holdCredits, settleCredits } from "@/lib/ai/credits";
 import { auth } from "@/lib/auth";
+import { HomepageFetchError } from "@/lib/geo-audit";
 import { GEO_COMPARE_COST, runComparison } from "@/lib/geo-audit/compare";
 import { normalizeDomain } from "@/lib/geo-audit/reports";
 
@@ -40,12 +41,7 @@ export async function POST(request: Request) {
     );
   }
   try {
-    const result = await Promise.race([
-      runComparison(parsed.target, parsed.competitors),
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error("Comparison timed out")), 60_000)
-      ),
-    ]);
+    const result = await runComparison(parsed.target, parsed.competitors);
     await settleCredits(hold, GEO_COMPARE_COST, "GEO comparison completed");
     const id = crypto.randomUUID();
     if (process.env.DATABASE_URL)
@@ -61,8 +57,14 @@ export async function POST(request: Request) {
       cost: GEO_COMPARE_COST,
       shareUrl: `/reports/compare/${id}`,
     });
-  } catch (_error) {
+  } catch (error) {
     await settleCredits(hold, 0, "Refund for failed GEO comparison");
+    if (error instanceof HomepageFetchError) {
+      return Response.json(
+        { error: error.message, code: "HOMEPAGE_FETCH_FAILED", refunded: true },
+        { status: 502 }
+      );
+    }
     return Response.json(
       { error: "COMPARISON_FAILED", code: "COMPARISON_FAILED", refunded: true },
       { status: 502 }

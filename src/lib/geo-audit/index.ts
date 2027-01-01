@@ -72,7 +72,17 @@ export function scoreAudit(f: {
   };
   return { breakdown, score: Object.values(breakdown).reduce((a, b) => a + b, 0) };
 }
-export async function auditSite(raw: string): Promise<GeoAuditResult> {
+
+export class HomepageFetchError extends Error {
+  constructor() {
+    super("Could not fetch a site homepage. Check the URLs and try again.");
+  }
+}
+
+export async function auditSite(
+  raw: string,
+  { requireHomepage = false } = {}
+): Promise<GeoAuditResult> {
   const base = new URL(raw),
     issues: AuditIssue[] = [];
   let html = "",
@@ -89,6 +99,7 @@ export async function auditSite(raw: string): Promise<GeoAuditResult> {
   try {
     const r = await safeFetch(base.toString());
     html = await readSafeText(r);
+    if (requireHomepage && (!r.ok || !html.trim())) throw new HomepageFetchError();
     metadata =
       /<title[^>]*>[^<]+<\/title>/i.test(html) && /<meta[^>]+name=["']description/i.test(html);
     homepageTitle =
@@ -103,7 +114,9 @@ export async function auditSite(raw: string): Promise<GeoAuditResult> {
     jsonLd = analyzeJsonLd(html);
     jsonld = jsonLd.validBlocks > 0;
     visibility = analyzeHtmlVisibility(html);
-  } catch {
+  } catch (error) {
+    if (error instanceof HomepageFetchError) throw error;
+    if (requireHomepage) throw new HomepageFetchError();
     issues.push({
       category: "crawlability",
       message: "Homepage could not be fetched",

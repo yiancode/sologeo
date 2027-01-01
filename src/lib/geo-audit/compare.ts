@@ -64,8 +64,16 @@ export async function runComparison(target: string, competitors: string[]): Prom
   const targetUrl = new URL(target).href;
   const competitorUrls = competitors.map((value) => new URL(value).href);
   const unique = [...new Set(competitorUrls)].slice(0, 3);
-  const [targetAudit, ...competitorAudits] = await Promise.all(
-    [targetUrl, ...unique].map((url) => auditSite(url))
-  );
-  return compareAudits(targetAudit, competitorAudits);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const [targetAudit, ...competitorAudits] = await Promise.race([
+      Promise.all([targetUrl, ...unique].map((url) => auditSite(url, { requireHomepage: true }))),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Comparison timed out")), 60_000);
+      }),
+    ]);
+    return compareAudits(targetAudit, competitorAudits);
+  } finally {
+    clearTimeout(timer);
+  }
 }

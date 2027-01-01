@@ -39,7 +39,9 @@ function ActionError({ code, t }: { code: string; t: (key: string) => string }) 
           ? t("creditServiceUnavailableError")
           : code === "INVALID_INPUT"
             ? t("invalidInputError")
-            : t("actionFailed");
+            : code === "HOMEPAGE_FETCH_FAILED"
+              ? t("homepageFetchError")
+              : t("actionFailed");
   const needsAccount = [
     "UNAUTHORIZED",
     "INSUFFICIENT_CREDITS",
