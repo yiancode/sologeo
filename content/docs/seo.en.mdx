@@ -6,17 +6,24 @@ section: "User guide"
 order: 3
 ---
 
-## Root files
+## Crawlability · 30 points
 
-Each file needs a successful HTTP response.
+- **10 points** when `/robots.txt` succeeds and contains `Sitemap:` or an applicable allow/disallow rule for `/` for any of the five AI bots.
+- **10 points** when `/sitemap.xml` succeeds and contains `<loc>`.
+- **10 points** for GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot and Google-Extended. Each gets 2 for an explicit allow, 1 when unspecified, or 0 when blocked. A bot-specific group overrides `User-agent: *`.
 
-- **15 points** for `/robots.txt` containing `Sitemap:` and at least one of GPTBot, Googlebot or Bingbot. Matching ignores case. A name alone tells you nothing about permission.
-- **15 points** for `/sitemap.xml` containing `<loc>`. SoloGEO checks this fixed path even if robots.txt points elsewhere.
-- **25 points** for `/llms.txt` with more than 20 characters.
+## llms.txt · 25 points
 
-## Submitted page
+`/llms.txt` must succeed and contain more than 20 characters.
 
-- **20 points** if at least one `application/ld+json` script parses as JSON. Schema accuracy needs separate review.
-- **25 points** for a title with text and a meta description tag together. There is no partial credit.
+## Structured data · 20 points
 
-Add the five values. For example, missing only JSON-LD gives 80 (B). See [grade thresholds](/docs/reports).
+- **12 points** when at least one JSON-LD script parses.
+- **2 points each** for Organization, WebSite, one primary entity type (SoftwareApplication, WebApplication, Product, Service, LocalBusiness, Article or BlogPosting), and FAQPage. Types may be strings, arrays or entries in `@graph`.
+
+## Metadata and raw HTML · 25 points
+
+- **15 points** for a non-empty title and a description meta tag.
+- **Up to 10 points** for visible text length (4 at 300+, 2 at 100+), exactly one h1 (3, or 1 for multiple), at least one h2 (1), and HTML that is not an empty client-rendered shell (2).
+
+Grades are A at 90+, B at 80+, C at 70+, D at 60+, and F below 60. Partial credit means the result depends on which checks are missing.

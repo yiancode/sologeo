@@ -6,13 +6,12 @@ SoloGEO 帮你检查爬虫和 AI 助手能从公开网页中读到哪些信息�
 
 ## 评分规则
 
-| 检查项 | 分值 |
+| 检查维度 | 分值 |
 | --- | ---: |
-| robots.txt 声明站点地图，并提到 GPTBot、Googlebot 或 Bingbot 中的至少一个 | 15 |
-| sitemap.xml 包含 `<loc>` | 15 |
-| llms.txt 超过 20 个字符 | 25 |
-| 至少有一段可解析的 JSON-LD | 20 |
-| 页面标题和描述标签齐全 | 25 |
+| 可抓取性：robots.txt 10、sitemap.xml 10、五个 AI 爬虫规则 10 | 30 |
+| llms.txt 请求成功且超过 20 个字符 | 25 |
+| 结构化数据：可解析 JSON-LD 12、四类推荐类型 8 | 20 |
+| 元数据 15 分，原始 HTML 可见性最多 10 分 | 25 |
 
 体检按固定规则计分，分数无法预测 AI 引用情况。[修复补丁](https://geo.ai80.vip/zh/docs/fix-patches)涵盖 robots.txt、llms.txt、llms-full.txt、JSON-LD，以及 Next.js 的 canonical 和 hreflang 配置。发布前请替换示例内容，核对爬虫访问权限。
 

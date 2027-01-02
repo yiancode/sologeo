@@ -8,11 +8,10 @@ SoloGEO checks how a public page describes itself to crawlers and AI assistants.
 
 | Signal | Points |
 | --- | ---: |
-| robots.txt with a sitemap declaration and GPTBot, Googlebot or Bingbot | 15 |
-| sitemap.xml containing `<loc>` | 15 |
-| llms.txt longer than 20 characters | 25 |
-| At least one parseable JSON-LD script | 20 |
-| Page title and meta description together | 25 |
+| Crawlability: robots.txt 10, sitemap.xml 10, five AI crawler rules 10 | 30 |
+| llms.txt succeeds and is longer than 20 characters | 25 |
+| Structured data: parseable JSON-LD 12, four recommended types 8 | 20 |
+| Metadata 15 plus raw HTML visibility up to 10 | 25 |
 
 The checks are deterministic. They cannot predict citations. [Patch examples](https://geo.ai80.vip/docs/fix-patches) cover robots.txt, llms.txt, llms-full.txt, JSON-LD and Next.js canonical and hreflang metadata. Replace sample content and review crawler permissions before publishing.
 

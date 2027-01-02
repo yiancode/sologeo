@@ -75,7 +75,7 @@
     "faq": {
       "checks": {
         "question": "What does SoloGEO check?",
-        "answer": "Crawlability is worth 30 points (15 each for robots.txt and sitemap.xml), llms.txt 25, parseable JSON-LD 20, and the page title and meta description together 25. The report lists issues and deductions."
+        "answer": "Crawlability is worth 30 points: robots.txt 10, sitemap.xml 10, and five AI crawler rules 10. llms.txt is 25 points when successful and longer than 20 characters. Structured data is 20 points: 12 for parseable JSON-LD plus 2 each for Organization, WebSite, a primary entity type, and FAQPage. Metadata and raw HTML are 25 points: title and description 15, plus up to 10 for visible text, headings, and non-shell HTML."
       },
       "patches": {
         "question": "What’s in the fix patches?",
@@ -102,10 +102,10 @@
     "allowed": "Allowed",
     "rubric": "Scoring rules",
     "scoreTitle": "Where the 100 points come from",
-    "robotsRule": "robots.txt · 15 + sitemap.xml · 15",
+    "robotsRule": "robots.txt 10 + sitemap.xml 10 + five AI crawler rules 10",
     "llmsRule": "A readable file longer than 20 characters.",
-    "jsonRule": "At least one JSON-LD block parses successfully.",
-    "metaRule": "A nonempty title and a description meta tag.",
+    "jsonRule": "12 for parseable JSON-LD + 2 each for Organization, WebSite, primary entity and FAQPage.",
+    "metaRule": "Title + description 15, plus up to 10 for visible text, headings and non-shell HTML.",
     "history": "Compare saved audits and score changes for each domain at",
     "fix": "Fix patches",
     "patchTitle": "From report to code",

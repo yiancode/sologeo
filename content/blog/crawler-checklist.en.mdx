@@ -8,7 +8,7 @@ tags: ["GEO", "robots"]
 author: "SoloGEO"
 ---
 
-A robots.txt file can mention GPTBot in a group that disallows every path. Add a sitemap declaration and it can still earn 15 points. A sitemap containing a single location can earn the other 15.
+A robots.txt file can mention GPTBot in a group that disallows every path. Add a sitemap declaration and the file can still earn the 10-point robots.txt check. A sitemap containing a single location can earn the 10-point sitemap.xml check.
 
 ## Before you publish
 
@@ -16,4 +16,4 @@ A robots.txt file can mention GPTBot in a group that disallows every path. Add a
 2. Review the rules for GPTBot, ClaudeBot and PerplexityBot against both paths. The [generated patch](/docs/fix-patches) starts with broad access.
 3. Open the sitemap and verify the intended page appears there. Follow its URL and check the returned content.
 
-Keep your access decisions even if the score stays flat. A change from allowing to blocking one crawler can leave every [scoring signal](/docs/seo) intact.
+A robots.txt file can earn its file points while still blocking a crawler. Review access decisions separately because explicitly allowing a bot earns more crawler points than leaving it unspecified or blocking it.

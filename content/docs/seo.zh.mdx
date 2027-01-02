@@ -6,17 +6,24 @@ section: "使用指南"
 order: 3
 ---
 
-## 根目录文件
+## 可抓取性 · 30 分
 
-三个文件都要能成功请求。
+- **10 分**：`/robots.txt` 请求成功，且包含 `Sitemap:`，或五个 AI 爬虫中至少一个对 `/` 有适用的允许/禁止规则。
+- **10 分**：`/sitemap.xml` 请求成功并包含 `<loc>`。
+- **10 分**：检查 GPTBot、OAI-SearchBot、ClaudeBot、PerplexityBot、Google-Extended。每个明确允许得 2 分，未指定得 1 分，禁止得 0 分。专用爬虫组优先于 `User-agent: *`。
 
-- **15 分**。在 `/robots.txt` 中写明 `Sitemap:`，并至少提到 GPTBot、Googlebot、Bingbot 中的一个。匹配时忽略大小写。是否允许抓取，还得看具体规则。
-- **15 分**。`/sitemap.xml` 中含有 `<loc>`。即使 robots.txt 指向别处，体检也只查这个固定路径。
-- **25 分**。`/llms.txt` 的内容超过 20 个字符。
+## llms.txt · 25 分
 
-## 提交的网页
+`/llms.txt` 请求成功且内容超过 20 个字符，得 25 分。
 
-- **20 分**。至少有一段 `application/ld+json` 脚本能解析为 JSON。字段是否符合实际，仍需自行核对。
-- **25 分**。页面同时有带文字的标题和描述标签，缺一项就拿不到这 25 分。
+## 结构化数据 · 20 分
 
-五项相加就是总分。比如只缺 JSON-LD，得分为 80，对应 B 级。查看[等级划分](/zh/docs/reports)。
+- **12 分**：至少一段 JSON-LD 脚本能解析。
+- **每项 2 分**：Organization、WebSite、一个主要实体类型（SoftwareApplication、WebApplication、Product、Service、LocalBusiness、Article 或 BlogPosting）和 FAQPage。类型可来自字符串、数组或 `@graph`。
+
+## 元数据与原始 HTML · 25 分
+
+- **15 分**：标题非空且有 description 元标签。
+- **最多 10 分**：可见文本达到 300/100 个字符得 4/2 分，恰好一个 h1 得 3 分、多个得 1 分，至少一个 h2 得 1 分，页面不是空的客户端渲染壳得 2 分。
+
+等级为 90 分起 A、80 分起 B、70 分起 C、60 分起 D，低于 60 分为 F。部分检查可单独得分，因此总分取决于缺少哪些检查。

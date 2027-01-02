@@ -75,7 +75,7 @@
     "faq": {
       "checks": {
         "question": "SoloGEO 会检查什么？",
-        "answer": "可抓取性占 30 分（robots.txt 和 sitemap.xml 各 15 分），llms.txt 占 25 分，可解析的 JSON-LD 占 20 分，页面标题和 meta 描述共占 25 分。报告逐项列出问题和扣分。"
+        "answer": "可抓取性共 30 分：robots.txt 10 分、sitemap.xml 10 分、五个 AI 爬虫规则 10 分。llms.txt 请求成功且超过 20 个字符得 25 分。结构化数据共 20 分：可解析 JSON-LD 得 12 分，Organization、WebSite、主要实体类型和 FAQPage 各 2 分。元数据与原始 HTML 共 25 分：标题和描述 15 分，可见文本、标题层级和页面不是空的客户端渲染壳最多再得 10 分。"
       },
       "patches": {
         "question": "修复补丁包含哪些内容？",
@@ -102,10 +102,10 @@
     "allowed": "已放行",
     "rubric": "评分规则",
     "scoreTitle": "100 分怎么算",
-    "robotsRule": "robots.txt 15 分 + sitemap.xml 15 分",
+    "robotsRule": "robots.txt 10 分 + sitemap.xml 10 分 + 五个 AI 爬虫规则 10 分",
     "llmsRule": "文件可访问，内容超过 20 个字符。",
-    "jsonRule": "至少有一段 JSON-LD 能成功解析。",
-    "metaRule": "标题非空，且有 description 元标签。",
+    "jsonRule": "可解析 JSON-LD 得 12 分，Organization、WebSite、主要实体和 FAQPage 各 2 分。",
+    "metaRule": "标题和描述 15 分，可见文本、标题层级和页面不是空的客户端渲染壳最多再得 10 分。",
     "history": "在这里查看各域名的历史报告和分数变化",
     "fix": "修复补丁",
     "patchTitle": "把修复建议变成代码",
